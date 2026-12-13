@@ -909,14 +909,17 @@ const CTX=window.top!==window?'frame':INAPP?'inapp':(navigator.standalone||match
 const DG={tts:'chưa thử',mic:'chưa thử',perm:'?'};
 let toastT=0;
 const toast=m=>{const el=$('toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,9000)};
-const ttsHelp=code=>{DG.tts=code?'lỗi '+code:'không phát';renderDiag();toast(CTX==='inapp'?inappMsg():ANDROID?'Không phát được giọng đọc'+(code?' (mã lỗi: '+code+')':'')+'. Kiểm tra: 1) Tăng âm lượng phương tiện (media). 2) Cài đặt điện thoại → tìm "Chuyển văn bản thành giọng nói" → chọn "Dịch vụ lời nói của Google" → tải giọng Tiếng Anh (Mỹ). 3) Dùng Chrome.':IOS?'Không phát được giọng đọc. Trên iPhone: gạt tắt chế độ im lặng (nút bên hông máy), tăng âm lượng rồi thử lại. Nếu vẫn không được, mở trang bằng Safari.':'Không phát được giọng đọc. Hãy tăng âm lượng, hoặc mở bằng Chrome/Safari bản mới.')};
+const ttsHelp=code=>{DG.tts=code?'lỗi '+code:'không phát';renderDiag();toast(CTX==='inapp'?inappMsg():ANDROID?'Không phát được giọng đọc'+(code?' (mã lỗi: '+code+')':'')+'. '+ANDROID_TTS:IOS?'Không phát được giọng đọc. Trên iPhone: gạt tắt chế độ im lặng (nút bên hông máy), tăng âm lượng rồi thử lại. Nếu vẫn không được, mở trang bằng Safari.':'Không phát được giọng đọc. Hãy tăng âm lượng, hoặc mở bằng Chrome/Safari bản mới.')};
 const inappMsg=()=>`Bạn đang mở trong ${BROWSER} — ở đây giọng đọc và micro không chạy. Bấm nút ⋮ hoặc ⋯ ở góc trên → "Mở bằng trình duyệt" / "Mở trong Chrome". Hoặc chép link ${GH} dán vào Chrome.`;
-const say=list=>{
- if(!tts){toast('Thiết bị này không hỗ trợ giọng đọc.');return}
- const go=()=>{try{tts.resume&&tts.resume();let st=false;keepU=list;list.forEach((u,i)=>{if(!i)u.onstart=()=>{st=true;DG.tts='đã phát';renderDiag()};u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled'){st=true;ttsHelp(e.error)}};tts.speak(u)});clearTimeout(ttsT);ttsT=setTimeout(()=>{if(!st&&!tts.speaking)ttsHelp()},3000)}catch(e){ttsHelp()}};
+const say=(list,word)=>{
+ if(!tts){if(word&&isWord(word))dictAudio(word).catch(()=>toast('Thiết bị này không hỗ trợ giọng đọc.'));else toast('Thiết bị này không hỗ trợ giọng đọc.');return}
+ const go=()=>{try{tts.resume&&tts.resume();let st=false;keepU=list;list.forEach((u,i)=>{if(!i)u.onstart=()=>{st=true;DG.tts='đã phát';renderDiag()};u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled'){st=true;if(word&&isWord(word))dictAudio(word).catch(()=>ttsHelp(e.error));else ttsHelp(e.error)}};tts.speak(u)});clearTimeout(ttsT);ttsT=setTimeout(()=>{if(!st&&!tts.speaking){if(word&&isWord(word))dictAudio(word).catch(()=>ttsHelp());else ttsHelp()}},3000)}catch(e){ttsHelp()}};
  try{if(tts.speaking||tts.pending){tts.cancel();setTimeout(go,80)}else go()}catch(e){ttsHelp()}
 };
-const speak=t=>say([utt(t,voice)]);
+const enVoices=()=>tts?tts.getVoices().filter(v=>/^en/i.test(v.lang)).length:0;
+const isWord=t=>/^[a-z']+$/i.test(SAY[t]||t);
+const dictAudio=async w=>{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent((SAY[w]||w).toLowerCase()));if(!r.ok)throw 0;const j=await r.json();const a=j.flatMap(e=>e.phonetics||[]).map(x=>x.audio).filter(Boolean);const src=a.find(x=>/-us\.mp3$/.test(x))||a[0];if(!src)throw 0;const au=new Audio(src);au.playbackRate=S.slow?.8:1;await au.play();DG.tts='đã phát (từ điển)';renderDiag()};
+const speak=t=>{if(isWord(t)&&(!tts||!enVoices())){dictAudio(t).catch(()=>say([utt(t,voice)]));return}say([utt(t,voice)],t)};
 const speakLines=lines=>say(lines.map(([p,t])=>p?utt(t,voice2||voice,voice2?1:1.35):utt(t,voice)));
 if(tts&&IOS)document.addEventListener('pointerdown',()=>{try{if(!tts.speaking){const u=new SpeechSynthesisUtterance(' ');u.volume=0;tts.speak(u)}}catch(e){}},{once:true});
 const speakLong=t=>speakLines(t.match(/[^.!?]+[.!?]*/g).map(x=>[0,x.trim()]));
@@ -1123,12 +1126,14 @@ const grade=alts=>{
  $('pcHints').innerHTML=hints.length?`<div class="tip">${hints.map(x=>`<p style="margin:4px 0">${esc(x)}</p>`).join('')}</div>`:'';
 };
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let srec=null;
+const ANDROID_TTS='Máy chưa có giọng đọc tiếng Anh. Cách sửa: 1) Mở CH Play, tìm "Dịch vụ lời nói của Google" (Speech Services by Google) → Cài đặt hoặc Cập nhật. 2) Cài đặt → Hệ thống (hoặc Quản lý chung) → Ngôn ngữ và nhập liệu → Đầu ra chuyển văn bản thành giọng nói → chọn Dịch vụ lời nói của Google → bánh răng → Cài đặt dữ liệu giọng nói → tải Tiếng Anh (Hoa Kỳ). 3) Tăng âm lượng phương tiện. 4) Đóng hẳn app rồi mở lại.';
+const ANDROID_SR='Dịch vụ nhận diện giọng nói của máy dừng ngay. Cách sửa: 1) Mở CH Play, cập nhật ứng dụng "Google" và "Dịch vụ lời nói của Google". 2) Cài đặt → Ứng dụng → Google: đảm bảo đang Bật và được quyền Micrô. 3) Cài đặt → Ngôn ngữ và nhập liệu → Nhập bằng giọng nói: chọn Google. 4) Đóng hẳn app rồi mở lại; nếu vẫn lỗi, mở trang bằng Chrome thay vì biểu tượng ngoài màn hình chính.';
 const micHelp=err=>(micBody(err)+(err&&!['timeout','quick',''].includes(err)?' (mã lỗi: '+err+')':''));
 const micBody=err=>CTX==='frame'?'Bạn đang mở app bên trong Claude, nơi micro bị chặn. Hãy mở '+GH+' bằng Safari hoặc Chrome.'
  :CTX==='inapp'?inappMsg()
  :IOS&&CTX==='pwa'?'Trên iPhone, nhận diện giọng nói thường không chạy khi mở app từ biểu tượng ngoài màn hình chính. Hãy mở '+GH+' bằng Safari.'
  :err==='service-not-allowed'&&IOS?'iPhone cần bật Đọc chính tả: Cài đặt → Cài đặt chung → Bàn phím → bật "Bật Đọc chính tả" (và Siri). Sau đó tải lại trang.'
- :ANDROID&&(err==='network'||err==='service-not-allowed'||err==='language-not-supported'||err==='quick')?'Chrome trên Android dùng dịch vụ giọng nói của Google. Kiểm tra: 1) Có mạng. 2) Ứng dụng Google đã bật và được cập nhật (Cài đặt → Ứng dụng → Google). 3) Chrome được phép dùng Micrô (Cài đặt → Ứng dụng → Chrome → Quyền). 4) Dùng Chrome, không dùng trình duyệt khác.'
+ :ANDROID&&(err==='network'||err==='service-not-allowed'||err==='language-not-supported'||err==='quick'||err==='aborted')?ANDROID_SR
  :err==='not-allowed'||err==='service-not-allowed'?(IOS?'Bạn chưa cho phép micro. Vào Cài đặt → Safari → Micrô → Cho phép, rồi tải lại trang.':'Bạn chưa cho phép micro. Bấm biểu tượng bên trái thanh địa chỉ → Quyền → Micrô → Cho phép. Kiểm tra thêm: Cài đặt điện thoại → Ứng dụng → Chrome → Quyền → Micrô. Sau đó tải lại trang.')
  :err==='audio-capture'?'Không tìm thấy micro, hoặc micro đang được ứng dụng khác dùng.'
  :err==='network'?'Nhận diện giọng nói cần kết nối mạng. Hãy kiểm tra mạng rồi thử lại.'
@@ -1152,6 +1157,8 @@ const listen=()=>{
  r.onerror=e=>{err=e.error;DG.mic='lỗi '+e.error;renderDiag()};
  r.onend=()=>{if(srec!==r)return;micReset();
   if(alts&&alts[0]){DG.mic='nghe được';renderDiag();return grade(alts)}
+  if(err==='aborted'&&!listen.retry&&Date.now()-t0<2500){listen.retry=1;setTimeout(listen,350);return}
+  listen.retry=0;
   if(!err&&Date.now()-t0<1500){err='quick';DG.mic='dừng ngay, không có mã lỗi';renderDiag()}
   fb.className='fb bad';fb.textContent=micHelp(err)};
  try{r.start();b.classList.add('live');b.innerHTML=MICI+'Dừng';fb.className='fb';fb.textContent='Đang nghe… hãy đọc to.';$('pcWords').innerHTML='';$('pcHints').innerHTML='';$('pcHeard').textContent=''}
@@ -1190,8 +1197,8 @@ const renderRM=()=>{
   <button class="btn ${on?'pri':''}" data-go="${st.lv}">Học bậc này trong app</button></div>`}).join('');
 };
 
-const renderDiag=()=>{const el=$('pcDiag');if(!el)return;const ev=tts?tts.getVoices().filter(v=>/^en/i.test(v.lang)).length:0;
- el.textContent=`Kiểm tra thiết bị — ${IOS?'iPhone/iPad':ANDROID?'Android':'Máy tính'} · ${BROWSER} · Mở: ${CTX==='frame'?'trong Claude':CTX==='inapp'?'trong ứng dụng khác':CTX==='pwa'?'app ngoài màn hình chính':'trình duyệt'} · Giọng đọc: ${tts?ev+' giọng tiếng Anh':'không hỗ trợ'} (lần cuối: ${DG.tts}) · Nhận diện giọng nói: ${SRC?'có':'không'} · Quyền micro: ${DG.perm} · Micro lần cuối: ${DG.mic}`};
+const renderDiag=()=>{const el=$('pcDiag');if(!el)return;const ev=enVoices(),tv=tts?tts.getVoices().length:0;
+ el.textContent=`Kiểm tra thiết bị — ${IOS?'iPhone/iPad':ANDROID?'Android':'Máy tính'} · ${BROWSER} · Mở: ${CTX==='frame'?'trong Claude':CTX==='inapp'?'trong ứng dụng khác':CTX==='pwa'?'app ngoài màn hình chính':'trình duyệt'} · Giọng đọc: ${tts?ev+' giọng tiếng Anh / '+tv+' giọng':'không hỗ trợ'} (lần cuối: ${DG.tts}) · Nhận diện giọng nói: ${SRC?'có':'không'} · Quyền micro: ${DG.perm} · Micro lần cuối: ${DG.mic}`};
 /* daily plan */
 const PLAN=[['vocab','Học 10 thẻ từ vựng','Tab Từ vựng'],['quiz','Làm 10 câu kiểm tra','Tab Kiểm tra'],['pron','Luyện 1 bài phát âm','Tab Phát âm — đọc to theo từng cặp từ'],['build','Ghép đúng 3 câu','Tab Ghép câu']];
 const renderPlan=()=>{if(!S.plan||S.plan.date!==today())S.plan={date:today(),done:[],xp:false};
@@ -1242,6 +1249,7 @@ const start=d=>{
  $('pcCopy').addEventListener('click',()=>{const t=$('pcDiag').textContent+' · UA: '+UA;const ok=()=>toast('Đã sao chép. Hãy dán vào khung chat gửi Claude.');try{navigator.clipboard.writeText(t).then(ok,()=>toast(t))}catch(e){toast(t)}});
  if(CTX==='frame'||CTX==='inapp'||(IOS&&CTX==='pwa')){const w=$('pcWarn');w.hidden=false;w.textContent=micHelp('')}
  $('pcMic').addEventListener('click',listen);
+ setTimeout(()=>{if(ANDROID&&tts&&!enVoices()&&CTX!=='inapp'){const w=$('pcWarn');w.hidden=false;w.textContent='Máy chưa có giọng đọc tiếng Anh — app sẽ dùng phát âm từ từ điển cho từ đơn (cần mạng). Để nghe được cả câu: '+ANDROID_TTS.replace('Máy chưa có giọng đọc tiếng Anh. ','')}},2500);
  $('pcRec').addEventListener('click',()=>recToggle($('pcRec'),$('pcAudio'),'Ghi âm'));
  for(const [id,k] of [['rmFrom','f'],['rmTo','t'],['rmMin','m']])$(id).addEventListener('change',e=>{S.rm[k]=e.target.value;save();renderRM()});
  $('stages').addEventListener('change',e=>{const id=e.target.dataset.ms;if(!id)return;if(e.target.checked&&!S.ms[id])addXp(10);S.ms[id]=e.target.checked;save();renderRM()});
