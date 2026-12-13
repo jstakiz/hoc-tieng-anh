@@ -1,0 +1,11 @@
+# Học tiếng Anh mỗi ngày
+
+Ứng dụng web học tiếng Anh dành cho người Việt, chạy hoàn toàn trên trình duyệt (một file `index.html`, không cần cài đặt).
+
+- **Từ vựng** theo 4 bậc: Cơ bản A1–A2, Trung cấp B1, Khá B2, Nâng cao C1 (IELTS)
+- **Kiểm tra**: chọn nghĩa, nghe và chọn, viết từ
+- **Phát âm**: các âm người Việt hay nói sai
+- **Ghép câu**: luyện ngữ pháp theo từng bậc
+- **IELTS**: Reading, Listening, Writing (Task 1, Task 2), Speaking (Part 1–3)
+
+Đề và bài mẫu IELTS được soạn theo dạng đề, không phải đề thi thật.
