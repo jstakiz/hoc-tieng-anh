@@ -7,7 +7,7 @@
 - **Phát âm**: kiểm tra phát âm bằng micro (nhận diện giọng nói), ghi âm và nghe lại, các âm người Việt hay nói sai
 - **Ghép câu**: luyện ngữ pháp theo từng bậc
 - **IELTS**: Reading, Listening, Writing (Task 1, Task 2), Speaking (Part 1–3)
-- **Mẹo**: kế hoạch 20 phút mỗi ngày, mẹo học, lỗi người Việt hay mắc, nguồn học miễn phí
+- **Lộ trình**: ước tính thời gian đạt mục tiêu, 4 giai đoạn có mốc cần đạt, lịch học mẫu, kế hoạch 20 phút mỗi ngày, mẹo học, lỗi hay mắc, nguồn học miễn phí
 
 Đề và bài mẫu IELTS được soạn theo dạng đề, không phải đề thi thật.
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Học tiếng Anh mỗi ngày</title>
-<meta name="claude:search" content="An English learning app for Vietnamese speakers, with four levels from beginner A1 to advanced C1. It has flashcards by topic, a daily study plan and study tips, quizzes, listening practice, pronunciation drills, a pronunciation checker that listens through the microphone, a sentence-building grammar game, and an IELTS section with reading, listening, writing and speaking practice. Explanations are in Vietnamese and words are read aloud. It looks like a bright red and yellow study app with a large swipeable flashcard, and a bottom tab bar on phones. Also known as a vocabulary trainer, ESL app or IELTS prep tool.">
+<meta name="claude:search" content="An English learning app for Vietnamese speakers, with four levels from beginner A1 to advanced C1. It has flashcards by topic, a learning roadmap with time estimates and milestones, a daily study plan, study tips, quizzes, listening practice, pronunciation drills, a pronunciation checker that listens through the microphone, a sentence-building grammar game, and an IELTS section with reading, listening, writing and speaking practice. Explanations are in Vietnamese and words are read aloud. It looks like a bright red and yellow study app with a large swipeable flashcard, and a bottom tab bar on phones. Also known as a vocabulary trainer, ESL app or IELTS prep tool.">
 <meta name="theme-color" content="#c8102e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -193,6 +193,30 @@ h2.sec{margin:32px 0 14px}
 .words .y{background:color-mix(in srgb,var(--ok) 18%,var(--bg));color:var(--ok)}
 .words .n{background:color-mix(in srgb,var(--bad) 15%,var(--bg));color:var(--bad)}
 .btn.live{background:var(--bad);color:#fff}
+.qg{margin:20px 0 2px;font-size:16px;color:light-dark(#c8102e,#ff8a9a)}
+select{font:500 16px "Be Vietnam Pro",sans-serif;min-height:44px;width:100%;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px}
+input.gap{margin:0}
+.rm{margin-bottom:24px}
+.rmf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+.rmf label{display:grid;gap:6px;font-weight:600;font-size:15px}
+@media(max-width:600px){.rmf{grid-template-columns:minmax(0,1fr)}}
+.rmr{font-size:clamp(20px,3.4vw,28px);margin:18px 0 0;line-height:1.3}
+.rmr b{color:light-dark(#c8102e,#ff8a9a)}
+.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
+.stage{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.stage.on{border-color:var(--red)}
+.stage.off{opacity:.62}
+.stage .tag{align-self:flex-start;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;background:var(--yel);color:#1b1214}
+.stage h3{margin:0;font-size:20px}
+.stage p{margin:0;color:var(--mute);font-size:15px}
+.stage ul{margin:0;padding-left:18px;font-size:15px}
+.stage .ms{display:grid;gap:6px;margin-top:4px}
+.stage .ms label{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer;min-height:32px}
+.stage .ms input{width:20px;height:20px;accent-color:var(--ok);flex:none;margin-top:2px}
+.stage .btn{margin-top:auto}
+.week{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.week div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
+.week b{display:block;color:light-dark(#c8102e,#ff8a9a)}
 [hidden]{display:none!important}
 footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
 @media(prefers-reduced-motion:no-preference){.opt,.tok{transition:transform .12s}.tok:active,.opt:active{transform:scale(.97)}}
@@ -213,7 +237,7 @@ footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
   <button role="tab" data-t="pron" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><span>Phát âm</span></button>
   <button role="tab" data-t="build" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span>Ghép câu</span></button>
   <button role="tab" data-t="ielts" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg><span>IELTS</span></button>
-  <button role="tab" data-t="tips" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Mẹo</span></button>
+  <button role="tab" data-t="tips" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8.5a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H16"/></svg><span>Lộ trình</span></button>
 </div></nav>
 
 <main class="band"><div class="wrap">
@@ -313,6 +337,20 @@ footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
 </section>
 
 <section id="tips" hidden>
+  <div class="card rm"><h2>Lộ trình học của bạn</h2>
+    <div class="rmf">
+      <label for="rmFrom">Trình độ hiện tại<select id="rmFrom"></select></label>
+      <label for="rmTo">Mục tiêu<select id="rmTo"></select></label>
+      <label for="rmMin">Thời gian mỗi ngày<select id="rmMin"></select></label>
+    </div>
+    <p class="rmr" id="rmRes"></p>
+    <p class="note">Ước tính theo số giờ học có hướng dẫn của Cambridge English; quy đổi IELTS theo bảng CEFR của IELTS (B1 ≈ 4.0–5.0, B2 ≈ 5.5–6.5, C1 ≈ 7.0–8.0). Tiến độ thực tế khác nhau tùy người.</p>
+  </div>
+  <div class="stages" id="stages"></div>
+  <h2 class="sec">Lịch học mẫu mỗi tuần</h2>
+  <div class="week"><div><b>Thứ 2</b>Từ vựng mới + Kiểm tra</div><div><b>Thứ 3</b>Ghép câu + Phát âm</div><div><b>Thứ 4</b>Đọc: IELTS Reading hoặc truyện ngắn</div><div><b>Thứ 5</b>Nghe + Shadowing</div><div><b>Thứ 6</b>Viết: IELTS Writing hoặc nhật ký</div><div><b>Thứ 7</b>Nói: ghi âm và nghe lại</div><div><b>Chủ nhật</b>Ôn từ "Chưa nhớ", nghỉ ngơi</div></div>
+  <p class="note">Bậc A1–B1: thay bài IELTS bằng truyện ngắn và nhật ký 3 câu. Từ B2: dùng tab IELTS.</p>
+  <h2 class="sec">Hôm nay</h2>
   <div class="grid">
     <div class="card"><h2>Kế hoạch 20 phút hôm nay</h2><p class="lead">Học đều mỗi ngày quan trọng hơn học nhiều một lúc. Đánh dấu khi làm xong — hoàn thành cả 4 việc được +20 XP. Danh sách tự làm mới mỗi ngày.</p><div class="plan" id="plan"></div><div class="bar"><i id="planBar" style="width:0"></i></div></div>
     <aside class="card side"><h2>Mất bao lâu để lên một bậc?</h2><p>Số giờ học có hướng dẫn, tính từ lúc bắt đầu (khoảng):</p><div class="hrs"><div><b>A2</b><i style="width:25%"></i><span>180–200 giờ</span></div><div><b>B1</b><i style="width:50%"></i><span>350–400 giờ</span></div><div><b>B2</b><i style="width:75%"></i><span>500–600 giờ</span></div><div><b>C1</b><i style="width:100%"></i><span>700–800 giờ</span></div></div><p class="note">Nguồn: Cambridge English, "Guided learning hours" (support.cambridgeenglish.org). Thời gian thực tế khác nhau tùy người và lượng tự học thêm.</p></aside>
@@ -633,44 +671,81 @@ const SENTS={
 };
 
 /* ===== IELTS content ===== */
-const TFNG=['TRUE','FALSE','NOT GIVEN'];
+const TFNG=['TRUE','FALSE','NOT GIVEN'],YNNG=['YES','NO','NOT GIVEN'];
+const HEADS=['i. The social value of growing food in cities','ii. A historical precedent','iii. The advantages of growing crops indoors','iv. Why most people dislike city farms','v. The problem of energy costs','vi. Which crops suit vertical farming','vii. Government support for urban agriculture'];
 const READ=[
  {t:'Urban green spaces',p:[
   "Parks and other green spaces have long been seen as a pleasant addition to cities, but researchers now argue that they are essential to public health. A 2019 study of nearly 20,000 people in England found that those who spent at least two hours a week in nature reported significantly better health and wellbeing than those who spent no time there. Interestingly, it did not matter whether the time was taken in one long visit or several shorter ones.",
   "Green spaces also help cities cope with rising temperatures. Trees provide shade and release water vapour, which can lower nearby air temperatures by several degrees during summer heatwaves. For this reason, a number of city governments have launched programmes to plant thousands of new trees along their streets.",
   "However, access to green space is not evenly distributed. In many cities, wealthier neighbourhoods have more parks than poorer ones, meaning that the people who might benefit most often have the least access. Some urban planners believe that small ‘pocket parks’, built on empty plots of land, could be a cost-effective way to address this imbalance, although critics say these are too small to deliver real benefits."],
   q:[
-  {s:'People who spent two hours a week in nature reported better health than those who spent none.',a:0,e:'Đoạn 1: "those who spent at least two hours a week in nature reported significantly better health" — khớp với câu hỏi.'},
+  {g:'Câu 1–6: TRUE / FALSE / NOT GIVEN',s:'People who spent two hours a week in nature reported better health than those who spent none.',a:0,e:'Đoạn 1: "those who spent at least two hours a week in nature reported significantly better health" — khớp với câu hỏi.'},
   {s:'The study found that one long visit was more beneficial than several short ones.',a:1,e:'Đoạn 1: "it did not matter whether the time was taken in one long visit or several shorter ones" — bài nói ngược lại.'},
   {s:'Trees can reduce air temperatures during heatwaves.',a:0,e:'Đoạn 2: "can lower nearby air temperatures by several degrees during summer heatwaves".'},
   {s:'Most city governments have planted new trees in the last ten years.',a:2,e:'Bài chỉ nói "a number of city governments" (một số), không nhắc "most" hay mốc 10 năm.'},
   {s:'In many cities, poorer areas have less green space than richer areas.',a:0,e:'Đoạn 3: "wealthier neighbourhoods have more parks than poorer ones".'},
   {s:'Everyone agrees that pocket parks bring real benefits.',a:1,e:'Đoạn 3: "critics say these are too small to deliver real benefits" — không phải ai cũng đồng ý.'},
-  {s:'What is the main idea of the passage?',o:['Green spaces benefit health and climate, but access to them is unequal.','Cities should replace parks with pocket parks.','Trees are the cheapest way to cool a city.','Research on green spaces is unreliable.'],a:0,e:'Bài nói về lợi ích sức khỏe (đoạn 1), khí hậu (đoạn 2) và sự bất bình đẳng trong tiếp cận (đoạn 3).'}]},
+  {g:'Câu 7: Chọn đáp án đúng',s:'What is the main idea of the passage?',o:['Green spaces benefit health and climate, but access to them is unequal.','Cities should replace parks with pocket parks.','Trees are the cheapest way to cool a city.','Research on green spaces is unreliable.'],a:0,e:'Bài nói về lợi ích sức khỏe (đoạn 1), khí hậu (đoạn 2) và sự bất bình đẳng trong tiếp cận (đoạn 3).'}]},
  {t:'The four-day working week',p:[
   "In recent years, several companies and governments have experimented with a four-day working week, in which employees work fewer hours for the same pay. One of the largest trials took place in the United Kingdom in 2022, involving around 60 organisations and nearly 3,000 workers. At the end of the six-month trial, the majority of the participating companies chose to continue with the shorter week.",
   "Supporters argue that a shorter week reduces stress and burnout, and that rested employees are more productive. Many workers in the trials reported sleeping better and having more time for family and exercise. Some employers also found it easier to recruit new staff.",
   "Critics, however, point out that the model does not suit every industry. Hospitals, schools and shops, for example, need staff to be available throughout the week, so reducing hours may simply require hiring more people. Others worry that employees may feel pressure to complete five days of work in four, which could increase stress rather than reduce it."],
   q:[
-  {s:'In a four-day week, employees usually receive lower pay.',a:1,e:'Đoạn 1: "work fewer hours for the same pay" — lương không giảm.'},
+  {g:'Câu 1–6: TRUE / FALSE / NOT GIVEN',s:'In a four-day week, employees usually receive lower pay.',a:1,e:'Đoạn 1: "work fewer hours for the same pay" — lương không giảm.'},
   {s:'The UK trial lasted for one year.',a:1,e:'Đoạn 1: "the six-month trial" — 6 tháng, không phải 1 năm.'},
   {s:'Most companies in the UK trial continued the four-day week afterwards.',a:0,e:'Đoạn 1: "the majority of the participating companies chose to continue".'},
   {s:'Workers in the trials said they slept better.',a:0,e:'Đoạn 2: "Many workers in the trials reported sleeping better".'},
   {s:'The four-day week has become law in the UK.',a:2,e:'Bài không nhắc gì đến luật.'},
   {s:'Some people believe a shorter week could increase stress.',a:0,e:'Đoạn 3: "which could increase stress rather than reduce it".'},
-  {s:'Why might hospitals find a four-day week difficult?',o:['Their staff do not want it.','They need staff available all week.','They cannot afford higher salaries.','The trials did not include them.'],a:1,e:'Đoạn 3: "need staff to be available throughout the week".'}]},
+  {g:'Câu 7: Chọn đáp án đúng',s:'Why might hospitals find a four-day week difficult?',o:['Their staff do not want it.','They need staff available all week.','They cannot afford higher salaries.','The trials did not include them.'],a:1,e:'Đoạn 3: "need staff to be available throughout the week".'}]},
  {t:'Why sleep matters for learning',p:[
   "For many students, sleep is the first thing to be sacrificed when exams approach. Yet a growing body of research suggests that this is a mistake. During sleep, the brain does not simply rest; it actively processes information gathered during the day, strengthening some memories and discarding others.",
   "Scientists believe that different stages of sleep play different roles. Deep sleep, which occurs mainly in the first half of the night, appears to be important for remembering facts, while the lighter stage known as REM sleep is linked to creativity and problem-solving. This may explain why people sometimes wake up with a solution to a problem that seemed impossible the evening before.",
   "The practical advice for learners is clear. Studying for a short period before bed and then getting a full night's sleep is likely to be more effective than staying up late. Short naps during the day may also help, although experts warn that napping for too long can make it harder to fall asleep at night."],
   q:[
-  {s:'The brain is inactive during sleep.',a:1,e:'Đoạn 1: "the brain does not simply rest; it actively processes information" — bài nói ngược lại.'},
+  {g:'Câu 1–6: TRUE / FALSE / NOT GIVEN',s:'The brain is inactive during sleep.',a:1,e:'Đoạn 1: "the brain does not simply rest; it actively processes information" — bài nói ngược lại.'},
   {s:'Deep sleep mostly happens in the first half of the night.',a:0,e:'Đoạn 2: "Deep sleep, which occurs mainly in the first half of the night".'},
   {s:'REM sleep is connected with creativity.',a:0,e:'Đoạn 2: "REM sleep is linked to creativity and problem-solving".'},
   {s:'Most students sleep less than six hours before exams.',a:2,e:'Bài không đưa ra con số giờ ngủ nào của sinh viên.'},
   {s:'Staying up late to study is the most effective method.',a:1,e:'Đoạn 3: ngủ đủ giấc "is likely to be more effective than staying up late".'},
   {s:'Long naps can make it difficult to sleep at night.',a:0,e:'Đoạn 3: "napping for too long can make it harder to fall asleep at night".'},
-  {s:'What does the writer recommend?',o:['Studying briefly before bed and then sleeping well.','Studying all night before an exam.','Avoiding all naps during the day.','Sleeping only during the day.'],a:0,e:'Đoạn 3: "Studying for a short period before bed and then getting a full night’s sleep".'}]}
+  {g:'Câu 7: Chọn đáp án đúng',s:'What does the writer recommend?',o:['Studying briefly before bed and then sleeping well.','Studying all night before an exam.','Avoiding all naps during the day.','Sleeping only during the day.'],a:0,e:'Đoạn 3: "Studying for a short period before bed and then getting a full night’s sleep".'}]},
+ {t:'Farming in the city',p:[
+  "Growing food in cities is hardly a new idea. During the Second World War, millions of households in Britain and the United States planted vegetables in back gardens and public parks to supplement food rations. What is new, however, is the scale and technology of today’s urban farms, which range from rooftop gardens to indoor facilities where crops are stacked in layers under artificial light.",
+  "This last approach, known as vertical farming, has attracted considerable investment. Because plants are grown indoors in a controlled environment, they are protected from bad weather and pests, so farmers can harvest crops all year round without using pesticides. Many vertical farms also use hydroponics, a method in which plants grow in nutrient-rich water instead of soil, which can greatly reduce the amount of water required.",
+  "However, the technology has a significant weakness: energy. Replacing sunlight with LED lamps consumes large amounts of electricity, and in places where that electricity comes from fossil fuels, the environmental benefits may disappear. Several high-profile vertical farming companies have closed in recent years, partly because of rising energy prices.",
+  "For this reason, some experts argue that vertical farms are best suited to high-value crops such as salad leaves and herbs, which grow quickly and are sold at a premium. Staple foods like wheat and rice, which need large amounts of space and light, are unlikely to be grown this way on a commercial scale in the near future.",
+  "Supporters point out that urban farming offers benefits beyond food production. Community gardens can bring neighbours together, provide green space in crowded districts and teach children where their food comes from. In this sense, the value of city farming may lie as much in its social impact as in the quantity of food it produces."],
+  q:[
+  {g:'Câu 1–4: Chọn tiêu đề phù hợp cho các đoạn B–E (ví dụ: đoạn A — ii). Có 3 tiêu đề thừa.',t:'sel',s:'Paragraph B',o:HEADS,a:2,e:'Đoạn B nói về lợi ích khi trồng trong nhà: không sợ thời tiết, sâu bệnh, thu hoạch quanh năm, ít nước.'},
+  {t:'sel',s:'Paragraph C',o:HEADS,a:4,e:'Đoạn C: "the technology has a significant weakness: energy".'},
+  {t:'sel',s:'Paragraph D',o:HEADS,a:5,e:'Đoạn D: loại cây phù hợp (salad leaves, herbs) và không phù hợp (wheat, rice).'},
+  {t:'sel',s:'Paragraph E',o:HEADS,a:0,e:'Đoạn E: "the value of city farming may lie as much in its social impact".'},
+  {g:'Câu 5–8: Hoàn thành câu — KHÔNG QUÁ HAI TỪ lấy từ bài đọc',t:'gap',s:'Indoor farms can produce crops all year round without using ______.',a:['pesticides'],e:'Đoạn B: "harvest crops all year round without using pesticides".'},
+  {t:'gap',s:'In hydroponics, plants grow in nutrient-rich water instead of ______.',a:['soil'],e:'Đoạn B: "plants grow in nutrient-rich water instead of soil".'},
+  {t:'gap',s:'Vertical farms replace sunlight with ______.',a:['led lamps','lamps','artificial light'],e:'Đoạn C: "Replacing sunlight with LED lamps".'},
+  {t:'gap',s:'Salad leaves and herbs grow quickly and are sold at a ______.',a:['premium'],e:'Đoạn D: "which grow quickly and are sold at a premium".'},
+  {g:'Câu 9–12: TRUE / FALSE / NOT GIVEN',s:'People grew vegetables in public parks during the Second World War.',a:0,e:'Đoạn A: "planted vegetables in back gardens and public parks".'},
+  {s:'Every vertical farming company has been financially successful.',a:1,e:'Đoạn C: "Several high-profile vertical farming companies have closed".'},
+  {s:'Vertical farming usually needs more water than traditional farming.',a:1,e:'Đoạn B: hydroponics "can greatly reduce the amount of water required".'},
+  {s:'Most city residents would prefer to buy food from urban farms.',a:2,e:'Bài không nói gì về mong muốn mua hàng của người dân.'}]},
+ {t:'The science of habit',p:[
+  "Psychologists estimate that a large proportion of our daily behaviour is driven by habit rather than conscious decision. From brushing our teeth to checking our phones, many actions happen almost automatically, freeing the brain to focus on other tasks.",
+  "Researchers often describe a habit as a loop with three parts: a cue, which triggers the behaviour; the routine, which is the behaviour itself; and a reward, which makes the brain more likely to repeat it in future. For example, the cue of feeling bored may lead to the routine of opening social media, rewarded by a brief sense of entertainment.",
+  "A popular belief holds that it takes 21 days to form a new habit. However, a well-known study at University College London found that the time varied enormously between participants, from 18 days to more than 200, with an average of around two months. Simple habits, such as drinking a bottle of water with lunch, became automatic much faster than complex ones, such as doing fifty sit-ups.",
+  "Missing a single day, the same study found, did not seriously affect the process. This is encouraging news for learners: what matters is not perfection but consistency over time. In my view, this is the most useful lesson from habit research, because many people abandon a new routine the moment they break their streak.",
+  "Experts therefore recommend starting small and linking a new behaviour to an existing one, a technique sometimes called ‘habit stacking’. A language learner, for instance, might review five words every time they make their morning coffee. Over months, such small actions can add up to remarkable progress."],
+  q:[
+  {g:'Câu 1–2: Chọn đáp án đúng',s:'According to the passage, habits are useful because they…',o:['allow the brain to concentrate on other things','make our behaviour more enjoyable','stop us from checking our phones','are easier to change than decisions'],a:0,e:'Đoạn A: "freeing the brain to focus on other tasks".'},
+  {s:'In the UCL study, the average time needed to form a habit was…',o:['21 days','18 days','around two months','more than 200 days'],a:2,e:'Đoạn C: "with an average of around two months". 21 ngày chỉ là "popular belief".'},
+  {g:'Câu 3–6: Hoàn thành tóm tắt — MỘT TỪ lấy từ bài đọc',t:'gap',s:'A habit loop begins with a ______, which triggers the behaviour.',a:['cue'],e:'Đoạn B: "a cue, which triggers the behaviour".'},
+  {t:'gap',s:'The behaviour itself is called the ______.',a:['routine'],e:'Đoạn B: "the routine, which is the behaviour itself".'},
+  {t:'gap',s:'A ______ makes the brain more likely to repeat the behaviour.',a:['reward'],e:'Đoạn B: "a reward, which makes the brain more likely to repeat it".'},
+  {t:'gap',s:'Experts suggest linking a new behaviour to an ______ one.',a:['existing'],e:'Đoạn E: "linking a new behaviour to an existing one".'},
+  {g:'Câu 7–10: YES / NO / NOT GIVEN — bài đọc có đồng ý với nhận định không?',yn:1,s:'Complex habits take longer to become automatic than simple ones.',a:0,e:'Đoạn C: thói quen đơn giản "became automatic much faster than complex ones".'},
+  {yn:1,s:'The writer believes consistency matters more than perfection.',a:0,e:'Đoạn D: "what matters is not perfection but consistency" và "In my view…".'},
+  {yn:1,s:'People who miss one day should restart their habit from the beginning.',a:1,e:'Đoạn D: bỏ lỡ một ngày "did not seriously affect the process".'},
+  {yn:1,s:'Habit stacking is the most effective way to learn a language.',a:2,e:'Bài chỉ đưa habit stacking làm ví dụ, không so sánh với cách học khác.'}]}
 ];
 const LISTEN=[
  {t:'Đặt phòng khách sạn',lines:[
@@ -710,11 +785,36 @@ const LISTEN=[
   [0,'Yes, and you can also listen to the commentary in six languages, including Japanese.'],
   [1,'Do I need to book in advance?'],
   [0,"Not usually, but in August it's a good idea to book online."]],
-  f:[['Tour length','hours',['2','two']],['Starting point: the main','',['square']],['Buses leave every','minutes',['45','forty-five','forty five']],['Adult ticket','£',['18','eighteen']],['Children under 12','',['free','go free']],['Number of languages','',['6','six']],['Book online in','',['august']]]}
+  f:[['Tour length','hours',['2','two']],['Starting point: the main','',['square']],['Buses leave every','minutes',['45','forty-five','forty five']],['Adult ticket','£',['18','eighteen']],['Children under 12','',['free','go free']],['Number of languages','',['6','six']],['Book online in','',['august']]]},
+ {t:'Section 2: Giới thiệu bảo tàng',who:['Hướng dẫn viên'],lines:[
+  [0,"Good morning, everyone, and welcome to the City History Museum. My name is Sarah, and I'll be your guide today."],
+  [0,'Before we start, a few practical points.'],
+  [0,'The museum is open every day except Monday, from nine thirty in the morning until five thirty in the afternoon.'],
+  [0,'The café is on the ground floor, next to the gift shop, and it serves hot meals until three o’clock.'],
+  [0,'If you have large bags, please leave them in the lockers near the main entrance.'],
+  [0,'The lockers are free, but you will need a one-pound coin, which you get back when you return the key.'],
+  [0,'Our tour today will last about ninety minutes.'],
+  [0,"We'll begin on the second floor, where you can see the museum's oldest objects, including a boat that is over two thousand years old."],
+  [0,"After that, we'll visit the photography gallery, which opened only last month. Please note that taking photos is not allowed in this gallery."],
+  [0,"Finally, don't miss the rooftop garden, which has a wonderful view of the river."]],
+  f:[['Museum closed on','',['monday','mondays']],['Closing time','pm',['5.30','5:30','530','five thirty','half past five']],['Hot meals served until',"o'clock",['3','three']],['Lockers need a one-pound','',['coin']],['Tour length','minutes',['90','ninety']],['Oldest objects: on the','floor',['second','2nd','2']],['The boat is over','years old',['2000','2,000','two thousand']],['Rooftop garden: view of the','',['river']]]},
+ {t:'Section 3: Thảo luận đề tài nghiên cứu',who:['Giảng viên','Linh'],lines:[
+  [0,'So, Linh, how is your research project going?'],
+  [1,"Quite well, thanks. I've decided to focus on how students use social media for learning."],
+  [0,'Good choice. How are you collecting your data?'],
+  [1,"I'm planning an online survey. I hope to get at least one hundred and fifty responses."],
+  [0,"That's ambitious. You might also consider doing a few interviews to get more detailed answers."],
+  [1,'Yes, I was thinking of interviewing five students.'],
+  [0,'Good. When is the deadline for the first draft?'],
+  [1,'The twenty-second of May, I think.'],
+  [0,"That's right. And remember, the word limit is three thousand words, not including the bibliography."],
+  [1,'OK. Should I use graphs to present the survey results?'],
+  [0,'Definitely. Charts make the findings much clearer. Just make sure every chart has a title.']],
+  f:[['Topic: social media for','',['learning']],['Main method: an online','',['survey']],['Target responses','',['150','one hundred and fifty','one hundred fifty']],['Students to interview','',['5','five']],['First draft deadline','May',['22','22nd','twenty-second','twenty second']],['Word limit','words',['3000','3,000','three thousand']],['Every chart needs a','',['title']]]}
 ];
 const CHART={years:[2000,2005,2010,2015,2020],s:[['Country A',[20,38,60,78,90],'var(--red)'],['Country B',[45,55,63,70,74],'var(--ink)'],['Country C',[5,10,22,45,68],'#d99a00']]};
 const WRITE=[
- {t:'Task 1 · Biểu đồ đường',min:150,time:20,
+ {t:'Task 1 · Biểu đồ đường',min:150,time:20,chart:'line',cap:'Households with internet access (%) — số liệu minh họa',data:CHART,
   prompt:'The line graph below shows the percentage of households with internet access in three countries between 2000 and 2020. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.',
   outline:['Mở bài: viết lại (paraphrase) đề bằng từ khác.','Overview: 2 xu hướng nổi bật nhất — không đưa số liệu.','Thân bài 1: số liệu năm 2000 và Country B.','Thân bài 2: Country A vượt lên và Country C tăng mạnh.'],
   model:["The line graph illustrates the proportion of households with internet access in three countries, A, B and C, between 2000 and 2020.","Overall, internet access rose considerably in all three countries over the period. Country A experienced the most dramatic growth and had the highest rate by the end of the period, while Country C, despite starting from a very low base, saw the fastest increase in the final decade.","In 2000, Country B had the highest proportion of connected households, at 45%, compared with 20% in Country A and only 5% in Country C. Over the following twenty years, the figure for Country B grew steadily but slowly, reaching 74% in 2020.","By 2010, Country A had almost caught up with Country B (60% versus 63%), and it then overtook it, climbing to 90% by 2020. Country C remained well behind until 2010, at 22%, but then rose sharply, more than tripling to 68% in 2020."],
@@ -728,7 +828,22 @@ const WRITE=[
   prompt:'In many countries, more and more people are working from home. Do the advantages of this trend outweigh the disadvantages?',
   outline:['Mở bài: paraphrase đề + trả lời thẳng câu hỏi (lợi ích lớn hơn).','Thân bài 1: bất lợi (cô lập, ranh giới công việc – đời sống, khó quản lý).','Thân bài 2: lợi ích (không phải đi lại, linh hoạt, lợi ích cho xã hội).','Đoạn phụ: bất lợi có thể giảm bằng mô hình kết hợp (hybrid).','Kết luận: nhắc lại quan điểm.'],
   model:["Thanks to advances in technology, working from home has become increasingly common in many parts of the world. Although this trend has some drawbacks, I believe that its benefits are more significant.","There are certainly disadvantages to remote work. The most obvious is social isolation: employees who rarely meet their colleagues may feel lonely and less connected to their company. In addition, the boundary between work and personal life can become blurred, so some people end up working longer hours than they would in an office. For managers, it can also be harder to supervise staff and build a strong team culture.","However, these problems are outweighed by the advantages. Firstly, working from home eliminates the daily commute, which in large cities such as Hanoi or Bangkok can take a considerable amount of time. This time can be spent with family, exercising or resting, which improves workers' wellbeing. Secondly, remote work gives employees greater flexibility to organise their day, which many people value highly. Finally, there are wider benefits for society, since fewer cars on the road mean less traffic congestion and lower emissions.","Furthermore, most of the disadvantages can be reduced with sensible policies. For example, companies can adopt a hybrid model, where staff come to the office two or three days a week to maintain relationships.","In conclusion, while working from home can cause isolation and make supervision more difficult, I believe the time saved, the greater flexibility and the environmental benefits make it a positive development overall."],
-  phrases:['Although this trend has some drawbacks, …','The most obvious is…','the boundary between work and personal life can become blurred','these problems are outweighed by the advantages','eliminates the daily commute','adopt a hybrid model','a positive development overall']}
+  phrases:['Although this trend has some drawbacks, …','The most obvious is…','the boundary between work and personal life can become blurred','these problems are outweighed by the advantages','eliminates the daily commute','adopt a hybrid model','a positive development overall']},
+ {t:'Task 1 · Biểu đồ cột',min:150,time:20,chart:'bar',cap:'Average hours per week on social media — số liệu minh họa',data:{groups:['16–24','25–34','35–54','55+'],s:[['2015',[14,10,6,3],'var(--ink)'],['2023',[20,15,9,6],'var(--red)']],max:25,step:5},
+  prompt:'The bar chart below shows the average number of hours per week that people in four age groups spent on social media in 2015 and 2023. Summarise the information by selecting and reporting the main features, and make comparisons where relevant.',
+  outline:['Mở bài: paraphrase (compares the average weekly time…).','Overview: tất cả nhóm đều tăng; người trẻ dùng nhiều nhất cả hai năm.','Thân bài 1: số liệu năm 2015, từ cao xuống thấp.','Thân bài 2: thay đổi đến năm 2023, nêu nhóm tăng gấp đôi.'],
+  model:["The bar chart compares the average weekly time that people in four age groups spent on social media in 2015 and 2023.","Overall, social media use increased in every age group over the period, and younger people spent considerably more time on these platforms than older people in both years.","In 2015, 16 to 24-year-olds were the heaviest users, at 14 hours per week, followed by the 25 to 34 age group at 10 hours. The figures for people aged 35 to 54 and those over 55 were much lower, at 6 and 3 hours respectively.","By 2023, the youngest group’s usage had risen to 20 hours a week, while the figure for 25 to 34-year-olds had climbed to 15 hours. Although the two oldest groups still spent the least time on social media, their usage grew noticeably, reaching 9 hours for those aged 35 to 54 and doubling to 6 hours for the over-55s."],
+  phrases:['The bar chart compares…','were the heaviest users','followed by…','respectively','had risen to / had climbed to','doubling to…','the over-55s']},
+ {t:'Task 2 · Agree or disagree',min:250,time:40,
+  prompt:'Some people think that the best way to reduce traffic congestion in cities is to provide free public transport. To what extent do you agree or disagree?',
+  outline:['Mở bài: paraphrase + quan điểm rõ ràng (không đồng ý đó là cách TỐT NHẤT).','Thân bài 1: thừa nhận lợi ích của xe công cộng miễn phí.','Thân bài 2: lý do chính — chất lượng quan trọng hơn giá; mất nguồn thu.','Thân bài 3: giải pháp tốt hơn (làn xe buýt, metro, phí vào trung tâm).','Kết luận: nhắc lại quan điểm.'],
+  model:["Traffic congestion has become a serious problem in many major cities, including Hanoi and Ho Chi Minh City. While making public transport free could encourage some drivers to leave their vehicles at home, I disagree that it is the best solution, because price is not the only factor that influences how people travel.","Admittedly, free public transport has clear advantages. It would reduce the cost of living for low-income families and could persuade a number of car and motorbike users to switch to buses or trains. Some cities that have removed fares have seen a rise in passenger numbers.","However, I believe that the quality of public transport matters more than its price. In many cities, buses are slow, overcrowded and unreliable, and they get stuck in the same traffic jams as private vehicles. If a journey by bus takes twice as long as the same trip by motorbike, most people will continue to use their own vehicles, even if the bus is free. Moreover, removing fares would deprive transport systems of income that is needed for maintenance and expansion.","A more effective approach would combine better services with measures that discourage private vehicle use. Governments should invest in dedicated bus lanes and metro lines so that public transport is genuinely faster, and they could introduce congestion charges or higher parking fees in city centres.","In conclusion, although free public transport might reduce congestion slightly, I believe that improving the speed and reliability of the network, together with limiting private vehicles, would be far more effective."],
+  phrases:['While …, I disagree that…','Admittedly, …','matters more than…','deprive … of income','A more effective approach would…','dedicated bus lanes','congestion charges']},
+ {t:'Task 2 · Problem & solution',min:250,time:40,
+  prompt:'In many countries, young people are spending less time reading books. What are the causes of this problem, and what solutions can you suggest?',
+  outline:['Mở bài: paraphrase + nêu bài sẽ bàn nguyên nhân và giải pháp.','Thân bài 1: nguyên nhân (giải trí số, áp lực học tập).','Thân bài 2: giải pháp (trường học, phụ huynh, nhà xuất bản/thư viện).','Kết luận: tóm tắt nguyên nhân và giải pháp.'],
+  model:["In recent years, it has been widely observed that young people are reading fewer books than previous generations. This essay will discuss the main reasons for this trend and suggest some ways to address it.","The most significant cause is the rise of digital entertainment. Smartphones offer an endless stream of short videos, games and social media posts, which provide instant enjoyment and require far less concentration than a novel. As a result, many teenagers find it difficult to focus on a long text. Another reason is academic pressure. In countries such as Vietnam, students spend much of their free time at extra classes and doing homework, so they have little energy left for reading for pleasure.","There are, however, several measures that could reverse this trend. Firstly, schools should make reading enjoyable rather than compulsory, for example by allowing students to choose their own books and organising book clubs. Secondly, parents can set a good example by reading at home and limiting screen time, particularly before bed. Finally, publishers and libraries could take advantage of technology instead of competing with it, by promoting e-books and audiobooks that young people can access easily on their phones.","In conclusion, the decline in reading among young people is largely caused by digital distractions and heavy study loads. Nevertheless, if schools, families and publishers work together to make reading more attractive and accessible, this habit can be revived."],
+  phrases:['it has been widely observed that…','The most significant cause is…','require far less concentration','reading for pleasure','reverse this trend','set a good example','take advantage of technology instead of competing with it']}
 ];
 const SPEAK={
  1:{tip:'Part 1 (4–5 phút): trả lời 2–3 câu, có lý do hoặc ví dụ. Đừng chỉ nói "Yes" hay "No".',q:[
@@ -739,18 +854,27 @@ const SPEAK={
   ['How often do you use your phone?',"Probably far too often! I use it for almost everything, from messaging and banking to studying English, so it's rarely out of my hand."],
   ['Do you prefer mornings or evenings?',"Definitely evenings. I find it hard to concentrate early in the morning, whereas at night it's quiet, so I can focus on my work."],
   ['What kind of weather do you like?',"I prefer cool, dry weather, like autumn in Hanoi. Summers in Vietnam can be extremely hot and humid, which makes me feel tired, so I always look forward to the cooler months."],
-  ['Do you enjoy reading?',"Yes, quite a lot. These days I mostly read on my phone, usually articles about technology or self-improvement, but I still try to finish at least one paper book a month because it helps me switch off."]]},
+  ['Do you enjoy reading?',"Yes, quite a lot. These days I mostly read on my phone, usually articles about technology or self-improvement, but I still try to finish at least one paper book a month because it helps me switch off."],
+  ['Do you like music?',"Yes, I love it. I usually listen to music while I'm commuting, mostly Vietnamese pop and some English songs, which actually help me pick up new vocabulary."],
+  ['Do you prefer to study alone or with others?',"I generally prefer studying alone because I can work at my own pace. However, when I'm preparing for speaking tests, I like practising with a friend, since it's impossible to have a real conversation by yourself."],
+  ['What did you do last weekend?',"Last weekend was quite relaxing. On Saturday I met some old friends for coffee, and on Sunday I stayed at home, cleaned my flat and watched a couple of films."],
+  ['Do you like taking photos?',"Not really, to be honest. I take a few photos when I travel, but I'd rather enjoy the moment than spend the whole time looking at my phone screen."]]},
  2:{tip:'Part 2: có 1 phút chuẩn bị — ghi từ khóa cho từng gạch đầu dòng, rồi nói liên tục 2 phút. Đi theo đúng thứ tự gợi ý.',q:[
   ['Describe a place you visited that you really enjoyed.',"I'd like to talk about Hoi An, an ancient town in central Vietnam that I visited with my family about two years ago. We went there in the summer, just after I'd finished my exams, so I was in a very relaxed mood. During the day, we wandered around the old town, which is full of yellow-painted houses and small shops selling silk and lanterns. We also hired bicycles and rode out to the rice fields, which was a lovely change from the busy streets. In the evening, the whole town is lit up by hundreds of colourful lanterns, and we took a small boat along the river. The main reason I enjoyed it so much is that it felt like stepping back in time. Everything moved at a slower pace, and it gave me a chance to spend quality time with my family, which we rarely do at home.",['where it was','when you went there','what you did there','and explain why you enjoyed it']],
   ['Describe a skill you would like to learn.',"A skill I've wanted to learn for a long time is public speaking. At the moment, I get really nervous whenever I have to give a presentation, and my voice tends to shake. I think the best way to learn would be to join a club where members practise giving short speeches every week and get feedback from each other. I'd also watch talks online to see how experienced speakers use pauses and body language. The main reason I want to improve is my career. In almost any job, you need to present ideas clearly and persuade other people, so being a confident speaker would definitely open more doors for me. On a personal level, I think it would also make me feel more comfortable expressing my opinions in everyday conversations.",['what the skill is','how you would learn it','why you want to learn it','and explain how it would help you']],
-  ['Describe a person who has influenced you.',"The person I'd like to talk about is my high school English teacher, Ms Lan. I was in her class for three years, from the age of fifteen to eighteen. Before I met her, I found English boring because lessons were mostly about memorising grammar rules. Ms Lan, however, made us speak from the very first lesson. She brought in songs and short films, and even organised a small debate club after school. What I admired most was her patience. Whenever someone made a mistake, she never made them feel embarrassed; instead, she would smile and ask them to try again. She influenced me in two ways. First, she made me genuinely enjoy learning languages, which is the reason I'm preparing for IELTS now. Second, she showed me that a good teacher is someone who builds confidence, and I try to do the same when I help my younger cousins with their homework.",['who this person is','how you know them','what they did','and explain how they influenced you']]]},
+  ['Describe a person who has influenced you.',"The person I'd like to talk about is my high school English teacher, Ms Lan. I was in her class for three years, from the age of fifteen to eighteen. Before I met her, I found English boring because lessons were mostly about memorising grammar rules. Ms Lan, however, made us speak from the very first lesson. She brought in songs and short films, and even organised a small debate club after school. What I admired most was her patience. Whenever someone made a mistake, she never made them feel embarrassed; instead, she would smile and ask them to try again. She influenced me in two ways. First, she made me genuinely enjoy learning languages, which is the reason I'm preparing for IELTS now. Second, she showed me that a good teacher is someone who builds confidence, and I try to do the same when I help my younger cousins with their homework.",['who this person is','how you know them','what they did','and explain how they influenced you']],
+  ['Describe a time when you helped someone.',"I'd like to describe a time when I helped an elderly tourist who was lost in Hanoi's Old Quarter. It happened last summer, on a very hot afternoon, when I was walking home from work. I noticed a man in his seventies looking confused and holding a paper map. When I asked if he needed help, he explained that he was trying to find his hotel, but all the narrow streets looked the same to him. His phone had run out of battery, so he couldn't use a map app. I looked up the hotel on my phone and realised it was only about ten minutes away, so I decided to walk him there rather than just give directions. On the way, we chatted about his trip, and he told me he was from Australia. I felt really happy afterwards, partly because he was so grateful, but also because it was a chance to use my English in a real situation. It made me realise how much a small act of kindness can mean to a stranger.",['who you helped','when and where it happened','how you helped them','and explain how you felt about it']],
+  ['Describe a documentary or film that you enjoyed.',"I'd like to talk about a nature documentary series about the world's oceans, which I watched a few months ago on a streaming platform. I started it during a long holiday and finished all the episodes in about a week. Each episode focused on a different part of the ocean, from coral reefs to the deep sea, and showed animals I had never seen before, including fish that produce their own light. What made it special was the photography: some scenes were so beautiful that they looked like paintings. However, the series also had a serious message, because it showed how plastic pollution and rising temperatures are damaging marine life. I enjoyed it for two reasons. First, I learnt a lot of vocabulary about nature and the environment, which is useful for IELTS. Second, it changed some of my habits: since watching it, I've tried hard to use fewer plastic bags and bottles.",['what it was','when you watched it','what it was about','and explain why you enjoyed it']]]},
  3:{tip:'Part 3: trả lời dài hơn — nêu ý kiến, giải thích, đưa ví dụ. Dùng "It depends…", "On the one hand…", "In my view…".',q:[
   ['Why do people enjoy visiting historical places?',"I think the main reason is curiosity. Visiting a historical site lets people experience the past in a way that books can't. For example, walking through the Imperial City in Hue gives you a real sense of how the emperors lived. Also, many people feel it's a way to connect with their national identity."],
   ['Does tourism have negative effects on local communities?',"It certainly can. While tourism brings jobs and income, it can also push up the cost of living, so local people may struggle to afford housing. On top of that, popular sites can become overcrowded, which damages the environment. So I think governments need to manage tourism carefully."],
   ['Is it better to learn skills at school or by yourself?',"It depends on the skill. Academic subjects like maths are probably better learnt at school, where there's a clear structure and a teacher to explain difficult ideas. However, practical skills, such as cooking or coding, can be learnt very effectively online nowadays, because there are so many free resources."],
   ['Will technology replace teachers in the future?',"I doubt it will replace them entirely. Technology is excellent for delivering information, but teachers do much more than that: they motivate students and notice when someone is struggling. In my view, the most likely future is a combination, where teachers use technology as a tool rather than being replaced by it."],
   ['Should children start learning a foreign language at primary school?',"I think so. Young children tend to pick up pronunciation much more naturally than adults, and starting early means they are less afraid of making mistakes. That said, the lessons need to be fun and practical, otherwise children may lose interest."],
-  ['Why do some people prefer living in cities rather than in the countryside?',"Mainly because of opportunities. Cities offer more jobs, better universities and a wider range of services, such as hospitals and entertainment. On the other hand, the cost of living is much higher, so some people move back to the countryside once they have saved enough money."]]}
+  ['Why do some people prefer living in cities rather than in the countryside?',"Mainly because of opportunities. Cities offer more jobs, better universities and a wider range of services, such as hospitals and entertainment. On the other hand, the cost of living is much higher, so some people move back to the countryside once they have saved enough money."],
+  ['Why do some people find it difficult to help strangers?',"I think the main reason is fear. People may worry that the situation is dangerous, or that they will be blamed if something goes wrong. In big cities, people are also often in a hurry, so they simply don't notice when someone needs help."],
+  ['Do you think people read less today than in the past?',"It depends on what we mean by reading. People probably read fewer printed books, but they actually read a huge amount every day on their phones, such as news, messages and social media posts. The problem is that this kind of reading tends to be short and superficial."],
+  ['How can governments encourage people to live more healthily?',"There are several things they can do. Firstly, they could invest in parks and cycle lanes so that exercise becomes part of daily life. Secondly, taxes on sugary drinks could discourage people from buying them. Finally, health education in schools is essential, because habits formed in childhood often last a lifetime."]]}
 };
 
 /* ===== state ===== */
@@ -851,14 +975,21 @@ const stopTimer=()=>{clearInterval(T.id);T.id=null};
 const renderISub=()=>{$('iSub').innerHTML=ISUB.map(([id,n])=>`<button class="chip" data-s="${id}" aria-pressed="${id===S.isub}">${n}</button>`).join('')};
 const pick=(arr,cur,key)=>`<div class="chips">${arr.map((x,i)=>`<button class="chip" data-act="${key}" data-v="${i}" aria-pressed="${i===cur}">${esc(x)}</button>`).join('')}</div>`;
 
+const nA=v=>String(v??'').trim().toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ').replace(/[.,]$/,'');
+const rOk=(q,v)=>q.t==='gap'?q.a.includes(nA(v)):v===q.a;
 const renderRead=()=>{
  const P=READ[S.r%READ.length];
  $('iBody').innerHTML=pick(READ.map(x=>'Bài '+(READ.indexOf(x)+1)+': '+x.t),S.r%READ.length,'r')+`<div class="grid eq">
- <article class="card passage" id="rP"><h3>${esc(P.t)}</h3><button class="btn jump" data-act="jq">Đến câu hỏi ↓</button>${P.p.map(x=>`<p>${esc(x)}</p>`).join('')}</article>
- <div class="card" id="rQ"><button class="btn jump" data-act="jp">↑ Xem lại bài đọc</button><h3>Câu 1–6: TRUE / FALSE / NOT GIVEN · Câu 7: chọn đáp án</h3>
- <p class="note">TRUE = khớp với bài. FALSE = bài nói ngược lại. NOT GIVEN = bài không nhắc tới.</p>
- ${P.q.map((q,k)=>{const o=q.o||TFNG;return `<div class="qq"><p>${k+1}. ${esc(q.s)}</p><div class="tf">${o.map((x,i)=>{let c='';if(R.done){if(i===q.a)c='good';else if(R.ans[k]===i)c='wrong'}return `<button data-act="ra" data-q="${k}" data-v="${i}" class="${c}" aria-pressed="${R.ans[k]===i}">${q.o?String.fromCharCode(65+i)+'. ':''}${esc(x)}</button>`}).join('')}</div>${R.done?`<div class="ex">${R.ans[k]===q.a?'✓ ':'✗ '}${esc(q.e)}</div>`:''}</div>`}).join('')}
- <div class="fb ${R.done?'good':''}" id="rFb">${R.done?`Bạn đúng ${P.q.filter((q,k)=>R.ans[k]===q.a).length} / ${P.q.length} câu.`:''}</div>
+ <article class="card passage" id="rP"><h3>${esc(P.t)}</h3><button class="btn jump" data-act="jq">Đến câu hỏi ↓</button>${P.p.map((x,i)=>`<p><b>${'ABCDEFG'[i]}</b> ${esc(x)}</p>`).join('')}</article>
+ <div class="card" id="rQ"><button class="btn jump" data-act="jp">↑ Xem lại bài đọc</button><h3>Câu hỏi (${P.q.length} câu)</h3>
+ <p class="note">TRUE/YES = khớp với bài. FALSE/NO = bài nói ngược lại. NOT GIVEN = bài không nhắc tới.</p>
+ ${P.q.map((q,k)=>{const ok=rOk(q,R.ans[k]);let body;
+  if(q.t==='gap')body=`<input type="text" class="gap" data-q="${k}" value="${esc(R.ans[k]??'')}" ${R.done?'disabled':''} autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Câu ${k+1}">`;
+  else if(q.t==='sel')body=`<select class="gap" data-q="${k}" ${R.done?'disabled':''} aria-label="Câu ${k+1}"><option value="">Chọn tiêu đề…</option>${q.o.map((o,i)=>`<option value="${i}" ${R.ans[k]===i?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  else{const o=q.o||(q.yn?YNNG:TFNG);body=`<div class="tf">${o.map((x,i)=>{let c='';if(R.done){if(i===q.a)c='good';else if(R.ans[k]===i)c='wrong'}return `<button data-act="ra" data-q="${k}" data-v="${i}" class="${c}" aria-pressed="${R.ans[k]===i}">${q.o?String.fromCharCode(65+i)+'. ':''}${esc(x)}</button>`}).join('')}</div>`}
+  const ans=q.t==='gap'?q.a[0]:q.t==='sel'?q.o[q.a]:'';
+  return `${q.g?`<h4 class="qg">${esc(q.g)}</h4>`:''}<div class="qq"><p>${k+1}. ${esc(q.s)}</p>${body}${R.done?`<div class="ex">${ok?'✓ ':'✗ '}${!ok&&ans?'Đáp án: '+esc(ans)+'. ':''}${esc(q.e)}</div>`:''}</div>`}).join('')}
+ <div class="fb ${R.done?'good':''}" id="rFb">${R.done?`Bạn đúng ${P.q.filter((q,k)=>rOk(q,R.ans[k])).length} / ${P.q.length} câu.`:''}</div>
  <div class="row"><button class="btn" data-act="rreset">Làm lại</button><button class="btn pri" data-act="rcheck">Chấm bài</button></div></div></div>`;
 };
 const renderListen=()=>{
@@ -869,11 +1000,11 @@ const renderListen=()=>{
  <form class="frm" id="lForm">${X.f.map((f,k)=>`<label>${esc(f[0])}<span style="display:flex;gap:8px;align-items:center">${f[1]==='£'?'£':''}<input type="text" id="lf${k}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">${f[1]&&f[1]!=='£'?esc(f[1]):''}</span></label><div class="ans" id="la${k}"></div>`).join('')}
  <div class="row"><button class="btn yel" type="submit">Chấm bài</button></div></form>
  <div class="fb" id="lFb"></div>
- <details id="lScript" ${LS.done?'':'hidden'}><summary>Xem lời thoại</summary>${X.lines.map(([p,t])=>`<p><b>${p?'Khách':'Nhân viên'}:</b> ${esc(t)}</p>`).join('')}</details></div>
+ <details id="lScript" ${LS.done?'':'hidden'}><summary>Xem lời thoại</summary>${X.lines.map(([p,t])=>`<p><b>${esc((X.who||['Nhân viên','Khách'])[p])}:</b> ${esc(t)}</p>`).join('')}</details></div>
  <aside class="card side"><h2>Mẹo Listening</h2><p>Đọc trước các chỗ trống và đoán loại từ cần điền (tên, số, ngày…).</p><p>Chú ý đánh vần tên và con số — rất hay xuất hiện trong Section 1.</p><p>Khi thi thật bạn chỉ được nghe <b>một lần</b>. Ở đây bạn có thể nghe lại, và bật "Đọc chậm" nếu cần.</p></aside></div>`;
 };
 const drawChart=()=>{
- const svg=$('chart');if(!svg)return;
+ const svg=$('chart');if(!svg)return;const WX=WRITE[S.w%WRITE.length];if(WX.chart==='bar')return drawBar(svg,WX.data);const CHART=WX.data;
  const w=svg.clientWidth||600,h=280,l=38,r=86,t=14,b=30,pw=w-l-r,ph=h-t-b;
  const X=i=>l+pw*i/(CHART.years.length-1),Y=v=>t+ph*(1-v/100);
  let g='';
@@ -883,13 +1014,22 @@ const drawChart=()=>{
  CHART.s.forEach(([n,d,c],k)=>{g+=`<polyline fill="none" stroke="${c}" stroke-width="3" points="${d.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>`+d.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${c}"/>`).join('')+`<text x="${l+pw+8}" y="${Y(d[d.length-1])+4+off[k]}" font-size="13" font-weight="600" fill="${c}">${n}</text>`});
  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g;
 };
+const drawBar=(svg,D)=>{
+ const w=svg.clientWidth||600,h=280,l=34,r=10,t=30,b=30,pw=w-l-r,ph=h-t-b,Y=v=>t+ph*(1-v/D.max),gw=pw/D.groups.length,bw=Math.min(36,gw*.34);
+ let g='';
+ for(let v=0;v<=D.max;v+=D.step)g+=`<line x1="${l}" x2="${l+pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`;
+ D.groups.forEach((gr,i)=>{const cx=l+gw*i+gw/2;g+=`<text x="${cx}" y="${h-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${gr}</text>`;
+  D.s.forEach(([n,d,c],k)=>{const x=cx+(k-D.s.length/2)*bw+2*k-1;g+=`<rect x="${x}" y="${Y(d[i])}" width="${bw}" height="${Y(0)-Y(d[i])}" rx="3" fill="${c}"/><text x="${x+bw/2}" y="${Y(d[i])-5}" text-anchor="middle" font-size="12" fill="var(--ink)">${d[i]}</text>`})});
+ D.s.forEach(([n,d,c],k)=>{const x=l+8+k*80;g+=`<rect x="${x}" y="8" width="14" height="14" rx="3" fill="${c}"/><text x="${x+20}" y="20" font-size="13" font-weight="600" fill="var(--ink)">${n}</text>`});
+ svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.innerHTML=g;
+};
 const chartRO=new ResizeObserver(drawChart);
 const wc=s=>s.trim().split(/\s+/).filter(Boolean).length;
 const renderWrite=()=>{
  const k=S.w%WRITE.length,X=WRITE[k],d=S.drafts[k]||'';
  $('iBody').innerHTML=pick(WRITE.map(x=>x.t),k,'w')+`<div class="grid eq">
  <div class="card"><p class="prompt">${esc(X.prompt)}</p>
- ${k===0?`<p class="note">Households with internet access (%) — số liệu minh họa</p><svg class="chart" id="chart" role="img" aria-label="Biểu đồ đường ba quốc gia"></svg>`:''}
+ ${X.chart?`<p class="note">${esc(X.cap)}</p><svg class="chart" id="chart" role="img" aria-label="${esc(X.cap)}"></svg>`:''}
  <p class="note">Viết ít nhất ${X.min} từ trong ${X.time} phút.</p>
  <details><summary>Dàn ý gợi ý</summary><ul>${X.outline.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
  <details><summary>Bài mẫu tham khảo</summary>${X.model.map(x=>`<p>${esc(x)}</p>`).join('')}<p class="note">${wc(X.model.join(' '))} từ</p></details>
@@ -985,6 +1125,29 @@ const recToggle=async(btn,box,label)=>{
  catch(e){mrec=null;box.innerHTML=`<p class="fb bad">${esc(micMsg)}</p>`}
 };
 
+/* roadmap */
+const RMF=[['0','Mới bắt đầu',0],['a2','A2 · sơ cấp',200],['b1','B1 · trung cấp',400],['b2','B2 · khá',600]];
+const RMT=[['a2','A2 · giao tiếp cơ bản',200],['b1','B1 · IELTS 4.0–5.0',400],['b2','B2 · IELTS 5.5–6.5',600],['c1','C1 · IELTS 7.0+',800]];
+const RMM=[[20,'20 phút'],[45,'45 phút'],[60,'1 giờ'],[90,'1 giờ 30 phút']];
+const STAGES=[
+ {lv:'a',h:200,name:'Nền tảng',cefr:'A1–A2',goal:'Giao tiếp đơn giản về bản thân và cuộc sống hằng ngày.',focus:['Phát âm: bảng IPA, âm cuối, các cặp âm dễ nhầm','Ngữ pháp: hiện tại đơn, hiện tại tiếp diễn, quá khứ đơn, will','Nghe: BBC Learning English tốc độ chậm','Từ vựng: các từ bậc A1–A2 trong Oxford 3000'],ms:['Nhớ hết từ bậc Cơ bản trong app','Ghép đúng tất cả câu bậc Cơ bản','Đạt ≥90% kiểm tra phát âm với 20 từ','Tự giới thiệu bản thân 1 phút không cần ghi chú']},
+ {lv:'b1',h:400,name:'Trung cấp',cefr:'B1 · IELTS 4.0–5.0',goal:'Tự xoay xở khi du lịch, kể chuyện và nêu ý kiến đơn giản.',focus:['Ngữ pháp: hiện tại hoàn thành, điều kiện loại 1, bị động, mệnh đề quan hệ','Nghe: podcast cho người học, phim có phụ đề tiếng Anh','Đọc: sách graded readers','Viết: nhật ký 3–5 câu mỗi ngày'],ms:['Nhớ hết từ bậc Trung cấp trong app','Kể lại một chuyến đi trong 2 phút','Đọc xong 1 cuốn graded reader','Viết nhật ký liên tục 30 ngày']},
+ {lv:'b2',h:600,name:'Khá',cefr:'B2 · IELTS 5.5–6.5',goal:'Thảo luận chủ đề xã hội, bắt đầu luyện đề IELTS.',focus:['Ngữ pháp: điều kiện loại 2–3, câu ước, đảo ngữ Not only','Từ vựng chủ đề: môi trường, công nghệ, xã hội, kinh doanh','IELTS: làm quen mọi dạng câu hỏi Reading và Listening','Writing: viết đủ 150/250 từ đúng giờ'],ms:['Nhớ hết từ bậc Khá trong app','Làm hết bài Reading trong app, đúng ≥70%','Viết 1 bài Task 2 đủ 250 từ trong 40 phút','Nói Part 2 đủ 2 phút không ngắt quãng']},
+ {lv:'c1',h:800,name:'Nâng cao',cefr:'C1 · IELTS 7.0+',goal:'Dùng tiếng Anh học thuật trôi chảy, đạt IELTS 7.0 trở lên.',focus:['Từ học thuật, từ nối, cụm mô tả xu hướng','Ngữ pháp: đảo ngữ, câu chẻ, bị động khách quan','Luyện đề Cambridge IELTS đầy đủ có bấm giờ','Nhờ chấm Writing, sửa lỗi lặp lại'],ms:['Nhớ hết từ bậc Nâng cao trong app','Làm 1 đề Cambridge IELTS đầy đủ có bấm giờ','Nhờ chấm 5 bài Writing và sửa hết lỗi','Trả lời Part 3 luôn có lý do và ví dụ']}];
+const renderRM=()=>{
+ S.rm=S.rm||{f:'0',t:'b2',m:45};S.ms=S.ms||{};
+ const opt=(a,v)=>a.map(x=>`<option value="${x[0]}" ${String(x[0])===String(v)?'selected':''}>${x[1]}</option>`).join('');
+ $('rmFrom').innerHTML=opt(RMF,S.rm.f);$('rmTo').innerHTML=opt(RMT,S.rm.t);$('rmMin').innerHTML=opt(RMM,S.rm.m);
+ const hf=RMF.find(x=>x[0]===S.rm.f)[2],ht=RMT.find(x=>x[0]===S.rm.t)[2],m=+S.rm.m;
+ if(ht<=hf)$('rmRes').innerHTML='Bạn đã ở trình độ này — hãy chọn mục tiêu cao hơn.';
+ else{const hrs=ht-hf,mo=Math.max(1,Math.round(hrs/(m*7/60)/4.33));$('rmRes').innerHTML=`Khoảng <b>${mo} tháng</b> · ${hrs} giờ học với ${m} phút mỗi ngày`}
+ $('stages').innerHTML=STAGES.map((st,i)=>{const on=st.h>hf&&st.h<=ht,W=TOPICS.filter(t=>t.lv===st.lv).flatMap(t=>t.words),k=W.filter(w=>S.known[w.en]).length,done=st.ms.filter((_,j)=>S.ms[st.lv+j]).length;
+  return `<div class="stage ${on?'on':'off'}">${on?'<span class="tag">Trong lộ trình của bạn</span>':''}<h3>Giai đoạn ${i+1}: ${st.name}</h3><p>${st.cefr} · ${st.goal}</p><ul>${st.focus.map(f=>`<li>${f}</li>`).join('')}</ul>
+  <p>Từ vựng trong app: ${k}/${W.length} đã nhớ</p><div class="bar"><i style="width:${k/W.length*100}%"></i></div>
+  <b style="font-size:15px">Mốc cần đạt (${done}/${st.ms.length})</b><div class="ms">${st.ms.map((x,j)=>`<label><input type="checkbox" data-ms="${st.lv+j}" ${S.ms[st.lv+j]?'checked':''}><span>${x}</span></label>`).join('')}</div>
+  <button class="btn ${on?'pri':''}" data-go="${st.lv}">Học bậc này trong app</button></div>`}).join('');
+};
+
 /* daily plan */
 const PLAN=[['vocab','Học 10 thẻ từ vựng','Tab Từ vựng'],['quiz','Làm 10 câu kiểm tra','Tab Kiểm tra'],['pron','Luyện 1 bài phát âm','Tab Phát âm — đọc to theo từng cặp từ'],['build','Ghép đúng 3 câu','Tab Ghép câu']];
 const renderPlan=()=>{if(!S.plan||S.plan.date!==today())S.plan={date:today(),done:[],xp:false};
@@ -992,7 +1155,7 @@ const renderPlan=()=>{if(!S.plan||S.plan.date!==today())S.plan={date:today(),don
  $('planBar').style.width=(S.plan.done.length/PLAN.length*100)+'%'};
 
 /* tabs */
-const show=t=>{S.tab=t;save();hush();for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const id of ['vocab','quiz','pron','build','ielts','tips'])$(id).hidden=id!==t;$('lvl').hidden=!['vocab','quiz','build','pron'].includes(t);if(t==='quiz'&&!Q)newQ();if(t==='ielts')renderIelts();if(t==='tips')renderPlan();syncSlow()};
+const show=t=>{S.tab=t;save();hush();for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const id of ['vocab','quiz','pron','build','ielts','tips'])$(id).hidden=id!==t;$('lvl').hidden=!['vocab','quiz','build','pron'].includes(t);if(t==='quiz'&&!Q)newQ();if(t==='ielts')renderIelts();if(t==='tips'){renderPlan();renderRM()}syncSlow()};
 const setLevel=lv=>{S.level=lv;S.topic=lvTopics()[0].id;S.i=0;S.flip=false;S.bi=0;save();renderLevels();renderCard();newQ();qr={ok:0,n:0};$('qScore').textContent='Chưa trả lời câu nào.';$('qBar').style.width='0';newB();$('bFb').textContent='';newPC()};
 
 const start=d=>{
@@ -1032,6 +1195,9 @@ const start=d=>{
  $('pcHear').addEventListener('click',()=>speak(PC.t));
  $('pcMic').addEventListener('click',listen);
  $('pcRec').addEventListener('click',()=>recToggle($('pcRec'),$('pcAudio'),'Ghi âm'));
+ for(const [id,k] of [['rmFrom','f'],['rmTo','t'],['rmMin','m']])$(id).addEventListener('change',e=>{S.rm[k]=e.target.value;save();renderRM()});
+ $('stages').addEventListener('change',e=>{const id=e.target.dataset.ms;if(!id)return;if(e.target.checked&&!S.ms[id])addXp(10);S.ms[id]=e.target.checked;save();renderRM()});
+ $('stages').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;setLevel(b.dataset.go);show('vocab');window.scrollTo(0,0)});
  $('lessons').addEventListener('click',e=>{const b=e.target.closest('.pw');if(b)speak(b.dataset.w)});
  $('bank').addEventListener('click',e=>{const b=e.target.closest('.tok');if(!b||B.done)return;B.pick.push(B.bank.splice(+b.dataset.k,1)[0]);renderB()});
  $('slots').addEventListener('click',e=>{const b=e.target.closest('.tok');if(!b||B.done)return;B.bank.push(B.pick.splice(+b.dataset.k,1)[0]);renderB()});
@@ -1053,7 +1219,7 @@ const start=d=>{
   if(act==='jq')$('rQ').scrollIntoView();
   if(act==='jp')$('rP').scrollIntoView();
   if(act==='rreset'){R={ans:{},done:false};renderRead()}
-  if(act==='rcheck'&&!R.done){const P=READ[S.r%READ.length];if(Object.keys(R.ans).length<P.q.length){$('rFb').className='fb bad';$('rFb').textContent='Hãy trả lời hết các câu trước khi chấm.';return}R.done=true;const n=P.q.filter((q,k)=>R.ans[k]===q.a).length;addXp(n*5);renderRead()}
+  if(act==='rcheck'&&!R.done){const P=READ[S.r%READ.length];if(P.q.some((q,k)=>R.ans[k]===undefined||R.ans[k]==='')){$('rFb').className='fb bad';$('rFb').textContent='Hãy trả lời hết các câu trước khi chấm.';return}R.done=true;const n=P.q.filter((q,k)=>rOk(q,R.ans[k])).length;addXp(n*5);renderRead()}
   if(act==='l'){S.l=v;LS={done:false};hush();save();renderListen();syncSlow()}
   if(act==='lplay')speakLines(LISTEN[S.l%LISTEN.length].lines);
   if(act==='lstop'||act==='hush')hush();
@@ -1071,7 +1237,8 @@ const start=d=>{
   if(act==='stime'){if(T.id){stopTimer();T.phase='';renderSpeak();return}T.phase='p';T.left=60;tick('sClock',()=>{T.phase='s';T.left=120;const p=$('sPhase');if(p)p.textContent='Hãy nói!';tick('sClock',()=>{T.phase='';const p2=$('sPhase');if(p2)p2.textContent='Hết 2 phút. Làm tốt lắm!';addXp(10);const b=document.querySelector('[data-act=stime]');if(b)b.textContent='Bắt đầu tính giờ'})})}
   if(act==='stime'&&T.id)renderSpeak();
  });
- $('iBody').addEventListener('input',e=>{if(e.target.id==='wText'){S.drafts[S.w%WRITE.length]=e.target.value;save();updWc()}});
+ $('iBody').addEventListener('input',e=>{if(e.target.id==='wText'){S.drafts[S.w%WRITE.length]=e.target.value;save();updWc()}if(e.target.matches('input.gap'))R.ans[+e.target.dataset.q]=e.target.value});
+ $('iBody').addEventListener('change',e=>{if(e.target.matches('select.gap')){const v=e.target.value;R.ans[+e.target.dataset.q]=v===''?undefined:+v}});
  $('iBody').addEventListener('submit',e=>{
   if(e.target.id!=='lForm')return;e.preventDefault();
   const X=LISTEN[S.l%LISTEN.length];let n=0;
