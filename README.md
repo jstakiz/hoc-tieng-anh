@@ -19,4 +19,4 @@ Mở trang bằng Safari (iPhone) hoặc Chrome (Android) → **Chia sẻ / Menu
 Giọng mẫu được thu sẵn thành file mp3 trong thư mục `audio/` bằng mô hình mã nguồn mở [Kokoro-82M](https://github.com/hexgrad/kokoro) (giấy phép Apache 2.0), nên app phát được tiếng trên mọi điện thoại mà không cần giọng đọc của máy. Nếu thiếu file, app dùng giọng đọc của trình duyệt.
 
 ## Nhận diện giọng nói trên máy
-Nếu dịch vụ nhận diện giọng nói của Google trên điện thoại bị lỗi, tab Phát âm có chế độ **"Nhận diện trên máy"**. Chế độ này chạy bộ nhận diện [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (WebAssembly, giấy phép Apache 2.0, xem `asr/LICENSE`) với mô hình `streaming-zipformer-en-20M`. Lần đầu dùng sẽ tải khoảng 55 MB.
+Nếu dịch vụ nhận diện giọng nói của Google trên điện thoại bị lỗi, tab Phát âm có chế độ **"Nhận diện trên máy"**. Chế độ này chạy bộ nhận diện [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (WebAssembly, giấy phép Apache 2.0, xem `asr/LICENSE`) với mô hình `streaming-zipformer-en-2023-06-26`. Lần đầu dùng sẽ tải khoảng 85 MB.

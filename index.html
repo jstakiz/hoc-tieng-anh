@@ -51,6 +51,7 @@ button{font-family:inherit}
 .btn.ok{background:var(--ok);color:light-dark(#fff,#0b2417)}
 .btn:disabled{opacity:.45;cursor:default}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.linkbtn{background:none;border:0;color:var(--red);text-decoration:underline;font:500 14px "Be Vietnam Pro",sans-serif;cursor:pointer;padding:6px}
 .asrrow{justify-content:center;margin-top:12px}.asrrow .chip{min-height:36px;padding:4px 12px;font-size:14px}
 .recbox{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
 .chip{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font:500 15px "Be Vietnam Pro",sans-serif;cursor:pointer}
@@ -294,6 +295,7 @@ footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
       <div class="row"><button class="btn" id="pcHear">Nghe mẫu</button><button class="btn pri" id="pcMic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-4px;margin-right:4px" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Bấm và đọc</button><button class="btn yel" id="pcNext">Đổi →</button></div>
       <div class="chips asrrow" id="pcAsr"></div>
       <p class="note" id="pcAsrNote" style="text-align:center;margin:4px 0 0"></p>
+      <p style="text-align:center;margin:4px 0 0" id="pcSelfRow" hidden><button class="linkbtn" id="pcSelf">Tự kiểm tra bộ nhận diện bằng giọng mẫu</button></p>
       <div class="fb" id="pcFb" style="text-align:center"></div>
       <div class="words" id="pcWords"></div>
       <p class="note" id="pcHeard" style="text-align:center"></p>
@@ -1160,23 +1162,28 @@ let wd=0;
 const micReset=()=>{clearTimeout(wd);srec=null;const b=$('pcMic');b.classList.remove('live');b.innerHTML=MICI+'Bấm và đọc'};
 /* nhận diện ngay trên máy (sherpa-onnx, WebAssembly) — dùng khi dịch vụ của Google trên máy bị lỗi */
 const OA={st:0,p:null,rec:null,run:null};
-const asrNote=t=>{const n=$('pcAsrNote');if(n)n.textContent=t||(S.asr==='local'?(OA.st===2?'Bộ nhận diện trên máy đã sẵn sàng, không cần dịch vụ Google.':'Lần đầu dùng sẽ tải khoảng 55 MB (nên dùng Wi-Fi), các lần sau dùng lại ngay.'):'')};
-const renderAsr=()=>{$('pcAsr').innerHTML=[['google','Nhận diện: Google'],['local','Nhận diện trên máy']].map(([id,n])=>`<button class="chip" data-a="${id}" aria-pressed="${(S.asr||'google')===id}">${n}</button>`).join('');asrNote()};
+const asrNote=t=>{const n=$('pcAsrNote');if(n)n.textContent=t||(S.asr==='local'?(OA.st===2?'Bộ nhận diện trên máy đã sẵn sàng, không cần dịch vụ Google.':'Lần đầu dùng sẽ tải khoảng 85 MB (nên dùng Wi-Fi), các lần sau dùng lại ngay.'):'')};
+const renderAsr=()=>{const sr=$('pcSelfRow');if(sr)sr.hidden=S.asr!=='local';$('pcAsr').innerHTML=[['google','Nhận diện: Google'],['local','Nhận diện trên máy']].map(([id,n])=>`<button class="chip" data-a="${id}" aria-pressed="${(S.asr||'google')===id}">${n}</button>`).join('');asrNote()};
 const oaLoad=()=>{if(OA.p)return OA.p;OA.st=1;
  OA.p=new Promise((ok,no)=>{window.Module={locateFile:f=>'asr/'+f,
-  setStatus:t=>{const m=/\((\d+)\/(\d+)\)/.exec(t||'');if(m)asrNote('Đang tải bộ nhận diện… '+Math.round(100*m[1]/m[2])+'% (khoảng 55 MB, chỉ tải 1 lần)')},
+  setStatus:t=>{const m=/\((\d+)\/(\d+)\)/.exec(t||'');if(m)asrNote('Đang tải bộ nhận diện… '+Math.round(100*m[1]/m[2])+'% (khoảng 85 MB, chỉ tải 1 lần)')},
   onRuntimeInitialized:()=>{try{OA.rec=createOnlineRecognizer(window.Module);OA.st=2;asrNote();ok()}catch(e){no(e)}},onAbort:e=>no(e)};
   const add=f=>new Promise((a,b)=>{const el=document.createElement('script');el.src='asr/'+f;el.onload=a;el.onerror=()=>b(new Error('load '+f));document.head.appendChild(el)});
   add('sherpa-onnx-asr.js').then(()=>add('sherpa-onnx-wasm-main-asr.js')).catch(no)});
  OA.p.catch(e=>{OA.st=-1;OA.p=null;DG.mic='lỗi tải bộ nhận diện';renderDiag();asrNote('Không tải được bộ nhận diện. Hãy kiểm tra mạng rồi thử lại.')});
  return OA.p};
-const oaDecode=samples=>{const st=OA.rec.createStream();st.acceptWaveform(16000,samples);st.acceptWaveform(16000,new Float32Array(9600));while(OA.rec.isReady(st))OA.rec.decode(st);const t=OA.rec.getResult(st).text.trim();st.free();return t};
+const oaDecode=samples=>{const st=OA.rec.createStream();st.acceptWaveform(16000,new Float32Array(8000));st.acceptWaveform(16000,samples);st.acceptWaveform(16000,new Float32Array(9600));while(OA.rec.isReady(st))OA.rec.decode(st);const t=OA.rec.getResult(st).text.trim();st.free();return t};
+const oaPCM=async ab=>{const AC=window.AudioContext||window.webkitAudioContext,buf=await (OA.ctx||(OA.ctx=new AC())).decodeAudioData(ab);
+ const off=new OfflineAudioContext(1,Math.max(1,Math.ceil(buf.duration*16000)),16000),sn=off.createBufferSource();sn.buffer=buf;sn.connect(off.destination);sn.start();
+ const x=(await off.startRendering()).getChannelData(0);let pk=0;for(let k=0;k<x.length;k++)pk=Math.max(pk,Math.abs(x[k]));
+ if(pk>.002&&pk<.6){const g=Math.min(40,.6/pk);for(let k=0;k<x.length;k++)x[k]*=g}return {x,pk}};
+const oaSelf=async()=>{const n=$('pcAsrNote');try{n.textContent='Đang thử bộ nhận diện bằng giọng mẫu…';await oaLoad();const r=await fetch(clipUrl(0,PC.t));if(!r.ok)throw new Error('http '+r.status);
+ const {x}=await oaPCM(await r.arrayBuffer()),t=oaDecode(x);DG.self=t?'"'+t.toLowerCase()+'"':'không ra chữ';renderDiag();
+ n.textContent=t?`Bộ nhận diện chạy tốt: nghe giọng mẫu ra "${t.toLowerCase()}". Nếu giọng bạn vẫn không ra chữ thì do tiếng micro thu vào.`:'Bộ nhận diện không nhận ra cả giọng mẫu — hãy gửi thông tin thiết bị cho người hỗ trợ.'}
+ catch(e){DG.self='lỗi '+(e&&e.message||e);renderDiag();n.textContent='Không thử được: '+(e&&e.message||e)}};
 const oaBlob=async R0=>{if(!R0.mr)return '';if(R0.mr.state!=='inactive'){await new Promise(r=>{R0.mr.onstop=r;try{R0.mr.stop()}catch(e){r()}})}
  const blob=new Blob(R0.ch,{type:R0.mr.mimeType||'audio/webm'});R0.bytes=blob.size;if(!blob.size)return '';
- const AC=window.AudioContext||window.webkitAudioContext,ab=await blob.arrayBuffer(),buf=await (OA.ctx||new AC()).decodeAudioData(ab);
- const off=new OfflineAudioContext(1,Math.max(1,Math.ceil(buf.duration*16000)),16000),sn=off.createBufferSource();sn.buffer=buf;sn.connect(off.destination);sn.start();
- const x=(await off.startRendering()).getChannelData(0);let pk=0;for(let k=0;k<x.length;k++)pk=Math.max(pk,Math.abs(x[k]));R0.peak2=pk;
- if(pk>0&&pk<.3){const g=Math.min(20,.5/pk);for(let k=0;k<x.length;k++)x[k]*=g}
+ const {x,pk}=await oaPCM(await blob.arrayBuffer());R0.peak2=pk;R0.dur=(x.length/16000).toFixed(1);
  return oaDecode(x)};
 const oaFinish=async grade_=>{const R0=OA.run;if(!R0)return;OA.run=null;clearTimeout(wd);clearTimeout(R0.auto);
  const fb=$('pcFb'),b=$('pcMic');b.classList.remove('live');b.innerHTML=MICI+'Đang chấm…';b.disabled=true;
@@ -1184,7 +1191,7 @@ const oaFinish=async grade_=>{const R0=OA.run;if(!R0)return;OA.run=null;clearTim
  let txt='';try{R0.st.acceptWaveform(16000,new Float32Array(9600));while(OA.rec.isReady(R0.st))OA.rec.decode(R0.st);txt=(R0.done+' '+OA.rec.getResult(R0.st).text).trim();R0.st.free()}catch(e){}
  let via='trực tiếp';if(!txt&&grade_){try{txt=await oaBlob(R0);via='bản ghi'}catch(e){R0.err=(e&&e.name)||'decode'}}else{try{R0.mr&&R0.mr.state!=='inactive'&&R0.mr.stop()}catch(e){}}
  R0.ms.getTracks().forEach(t=>t.stop());b.disabled=false;micReset();if(!grade_)return;
- const info=`khung ${R0.frames}, mức ${R0.peak.toFixed(3)}${R0.peak2!=null?', bản ghi '+R0.peak2.toFixed(3):''}, ${R0.bytes!=null?R0.bytes+' byte, ':''}${R0.ctxs} ${R0.sr}Hz${R0.err?', lỗi '+R0.err:''}`;
+ const info=`khung ${R0.frames}, mức ${R0.peak.toFixed(3)}${R0.peak2!=null?', bản ghi '+R0.peak2.toFixed(3):''}, ${R0.bytes!=null?R0.bytes+' byte, ':''}${R0.dur?R0.dur+' giây, ':''}${R0.ctxs} ${R0.sr}Hz${R0.err?', lỗi '+R0.err:''}`;
  if(txt){DG.mic='nghe được (trên máy, '+via+')';renderDiag();grade([txt.toLowerCase()])}
  else{DG.mic='không nghe thấy (trên máy: '+info+')';renderDiag();fb.className='fb bad';
   fb.textContent=(R0.frames===0&&!R0.bytes)?'Micro không gửi được âm thanh vào app. Hãy đóng hẳn app, mở lại rồi thử lại.':(Math.max(R0.peak,R0.peak2||0)<.01)?'Âm thanh thu được gần như im lặng. Hãy đọc to hơn, để điện thoại gần miệng.':'Máy có nghe thấy tiếng nhưng chưa nhận ra từ nào. Hãy đọc chậm, rõ từng từ rồi thử lại.'}};
@@ -1199,11 +1206,12 @@ const oaListen=async()=>{const b=$('pcMic'),fb=$('pcFb');
  let ms;try{ms=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){DG.perm='denied';DG.mic='lỗi '+(e&&e.name);renderDiag();fb.className='fb bad';fb.textContent=micHelp('not-allowed');return}
  DG.perm='granted';const ctx=OA.ctx;try{await ctx.resume()}catch(e){}
  const src=ctx.createMediaStreamSource(ms),proc=ctx.createScriptProcessor(4096,1,1),sr=ctx.sampleRate;
- const R0={ms,src,proc,st:OA.rec.createStream(),txt:'',done:'',heard:false,frames:0,peak:0,ch:[],sr,ctxs:ctx.state,mr:null};OA.run=R0;
+ const R0={ms,src,proc,st:(()=>{const q=OA.rec.createStream();q.acceptWaveform(16000,new Float32Array(8000));return q})(),txt:'',done:'',heard:false,frames:0,peak:0,ch:[],sr,ctxs:ctx.state,mr:null};OA.run=R0;
  try{R0.mr=new MediaRecorder(ms);R0.mr.ondataavailable=e=>e.data&&e.data.size&&R0.ch.push(e.data);R0.mr.start()}catch(e){R0.mr=null}
  proc.onaudioprocess=e=>{if(OA.run!==R0)return;const x0=e.inputBuffer.getChannelData(0);R0.frames++;
   let pk=0;for(let k=0;k<x0.length;k++)pk=Math.max(pk,Math.abs(x0[k]));R0.peak=Math.max(R0.peak,pk);
   let x;if(sr!==16000){const k=sr/16000,n=Math.floor(x0.length/k);x=new Float32Array(n);for(let q=0;q<n;q++){const a=Math.floor(q*k),z=Math.max(a+1,Math.floor((q+1)*k));let sm=0;for(let m=a;m<z;m++)sm+=x0[m];x[q]=sm/(z-a)}}else x=new Float32Array(x0);
+  R0.rp=Math.max(pk,(R0.rp||0)*.97);if(R0.rp>.002&&R0.rp<.6){const g=Math.min(40,.6/R0.rp);for(let q=0;q<x.length;q++)x[q]*=g}
   R0.st.acceptWaveform(16000,x);while(OA.rec.isReady(R0.st))OA.rec.decode(R0.st);
   const t=OA.rec.getResult(R0.st).text.trim(),all=(R0.done+' '+t).trim();
   if(all&&all!==R0.txt){R0.txt=all;R0.heard=true;$('pcHeard').textContent='Đang nghe: '+all.toLowerCase()}
@@ -1271,7 +1279,7 @@ const renderRM=()=>{
 };
 
 const renderDiag=()=>{const el=$('pcDiag');if(!el)return;const ev=enVoices(),tv=tts?tts.getVoices().length:0;
- el.textContent=`Kiểm tra thiết bị — ${IOS?'iPhone/iPad':ANDROID?'Android':'Máy tính'} · ${BROWSER} · Mở: ${CTX==='frame'?'trong Claude':CTX==='inapp'?'trong ứng dụng khác':CTX==='pwa'?'app ngoài màn hình chính':'trình duyệt'} · Giọng đọc: ${tts?ev+' giọng tiếng Anh / '+tv+' giọng':'không hỗ trợ'} (lần cuối: ${DG.tts}) · Nhận diện giọng nói: ${SRC?'có':'không'} · Đang dùng: ${S.asr==='local'?'trên máy ('+({0:'chưa tải',1:'đang tải',2:'sẵn sàng','-1':'lỗi tải'})[OA.st]+')':'Google'} · Quyền micro: ${DG.perm} · Micro lần cuối: ${DG.mic}`};
+ el.textContent=`Kiểm tra thiết bị — ${IOS?'iPhone/iPad':ANDROID?'Android':'Máy tính'} · ${BROWSER} · Mở: ${CTX==='frame'?'trong Claude':CTX==='inapp'?'trong ứng dụng khác':CTX==='pwa'?'app ngoài màn hình chính':'trình duyệt'} · Giọng đọc: ${tts?ev+' giọng tiếng Anh / '+tv+' giọng':'không hỗ trợ'} (lần cuối: ${DG.tts}) · Nhận diện giọng nói: ${SRC?'có':'không'} · Đang dùng: ${S.asr==='local'?'trên máy ('+({0:'chưa tải',1:'đang tải',2:'sẵn sàng','-1':'lỗi tải'})[OA.st]+(DG.self?', tự kiểm tra: '+DG.self:'')+')':'Google'} · Quyền micro: ${DG.perm} · Micro lần cuối: ${DG.mic}`};
 /* daily plan */
 const PLAN=[['vocab','Học 10 thẻ từ vựng','Tab Từ vựng'],['quiz','Làm 10 câu kiểm tra','Tab Kiểm tra'],['pron','Luyện 1 bài phát âm','Tab Phát âm — đọc to theo từng cặp từ'],['build','Ghép đúng 3 câu','Tab Ghép câu']];
 const renderPlan=()=>{if(!S.plan||S.plan.date!==today())S.plan={date:today(),done:[],xp:false};
@@ -1322,6 +1330,7 @@ const start=d=>{
  $('pcCopy').addEventListener('click',()=>{const t=$('pcDiag').textContent+' · UA: '+UA;const ok=()=>toast('Đã sao chép. Hãy dán vào khung chat gửi Claude.');try{navigator.clipboard.writeText(t).then(ok,()=>toast(t))}catch(e){toast(t)}});
  if(CTX==='frame'||CTX==='inapp'||(IOS&&CTX==='pwa')){const w=$('pcWarn');w.hidden=false;w.textContent=micHelp('')}
  $('pcMic').addEventListener('click',listen);
+ $('pcSelf').addEventListener('click',oaSelf);
  $('pcAsr').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;if(OA.run)oaFinish(false);if(srec){try{srec.abort()}catch(_){}micReset()}S.asr=c.dataset.a;save();renderAsr();$('pcFb').textContent='';if(S.asr==='local'&&OA.st!==2&&CTX!=='frame')oaLoad().catch(()=>{})});
  renderAsr();
  $('pcRec').addEventListener('click',()=>recToggle($('pcRec'),$('pcAudio'),'Ghi âm'));
