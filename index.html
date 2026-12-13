@@ -217,6 +217,8 @@ input.gap{margin:0}
 .week{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
 .week div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
 .week b{display:block;color:light-dark(#c8102e,#ff8a9a)}
+#toast{position:fixed;left:16px;right:16px;bottom:24px;max-width:560px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;z-index:20;font-size:15px;box-shadow:0 8px 24px rgb(0 0 0/.25);cursor:pointer}
+@media(max-width:600px){#toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
 [hidden]{display:none!important}
 footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
 @media(prefers-reduced-motion:no-preference){.opt,.tok{transition:transform .12s}.tok:active,.opt:active{transform:scale(.97)}}
@@ -282,6 +284,7 @@ footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
 <section id="pron" hidden>
   <div class="grid" style="margin-bottom:32px">
     <div class="card"><h2>Kiểm tra phát âm</h2>
+      <p class="tip" id="pcWarn" hidden></p>
       <div class="chips" id="pcMode"></div>
       <p class="qs">Đọc to:</p>
       <p class="q" id="pcT" style="font-size:clamp(26px,6vw,44px)"></p>
@@ -295,7 +298,8 @@ footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
     <aside class="card side"><h2>Cách dùng</h2>
       <p>Bấm nút micro, đọc to và rõ. Máy nhận diện lời bạn nói, tô <b style="color:var(--ok)">xanh</b> từ nghe đúng, <b style="color:var(--bad)">đỏ</b> từ chưa rõ.</p>
       <p>Đây là nhận diện giọng nói: nó cho biết người nghe có hiểu bạn không, chưa chấm từng âm như giáo viên. Đọc đúng mà vẫn đỏ thì thử lại một lần nữa.</p>
-      <p class="note">Cần Chrome hoặc Safari, có mạng và cho phép dùng micro. Trên link claude.ai micro bị chặn — hãy mở bản GitHub Pages.</p>
+      <p class="note">Cần Chrome hoặc Safari, có mạng và cho phép dùng micro. Trên iPhone cần bật Đọc chính tả và tắt chế độ im lặng để nghe giọng mẫu.</p>
+      <p class="note" id="pcDiag"></p>
       <h3 style="margin-top:18px">Tự ghi âm và nghe lại</h3>
       <p>So giọng của bạn với giọng mẫu để tự nghe ra chỗ sai.</p>
       <button class="btn" id="pcRec"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-4px;margin-right:4px" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Ghi âm</button><div id="pcAudio"></div>
@@ -364,6 +368,7 @@ footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
 </section>
 
 </div></main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 <footer class="band"><div class="wrap">Tiến độ và bài viết nháp được lưu trên trình duyệt này. Giọng đọc dùng giọng tiếng Anh có sẵn trên máy của bạn.</div></footer>
 
 <script>
@@ -893,10 +898,22 @@ const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart
 let voice=null,voice2=null;
 const pickVoice=()=>{if(!window.speechSynthesis)return;const v=speechSynthesis.getVoices().filter(x=>/^en/i.test(x.lang));voice=v.find(x=>/en-US/i.test(x.lang)&&/Google|Samantha|Aria|Jenny/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang))||v[0]||null;voice2=v.find(x=>x!==voice&&/en[-_]GB/i.test(x.lang))||v.find(x=>x!==voice)||null};
 const utt=(t,v,pitch)=>{const u=new SpeechSynthesisUtterance(SAY[t]||(/[a-z][A-Z]|^[A-Z]{2}/.test(t)?t.toLowerCase():t));u.lang='en-US';if(v)u.voice=v;u.rate=S.slow?.65:.95;if(pitch)u.pitch=pitch;return u};
-const speak=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();speechSynthesis.speak(utt(t,voice))}catch(e){}};
-const speakLines=lines=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();for(const [p,t] of lines)speechSynthesis.speak(p?utt(t,voice2||voice,voice2?1:1.35):utt(t,voice))}catch(e){}};
+const tts=window.speechSynthesis;let keepU=[],ttsT=0;
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const CTX=window.top!==window?'frame':(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'pwa':'web';
+let toastT=0;
+const toast=m=>{const el=$('toast');el.textContent=m;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,9000)};
+const ttsHelp=()=>toast(IOS?'Không phát được giọng đọc. Trên iPhone: gạt tắt chế độ im lặng (nút bên hông máy), tăng âm lượng rồi thử lại. Nếu vẫn không được, mở trang bằng Safari.':'Không phát được giọng đọc. Hãy tăng âm lượng, hoặc mở bằng Chrome/Safari bản mới.');
+const say=list=>{
+ if(!tts){toast('Thiết bị này không hỗ trợ giọng đọc.');return}
+ const go=()=>{try{tts.resume&&tts.resume();let st=false;keepU=list;list.forEach((u,i)=>{if(!i)u.onstart=()=>{st=true};u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')ttsHelp()};tts.speak(u)});clearTimeout(ttsT);ttsT=setTimeout(()=>{if(!st&&!tts.speaking)ttsHelp()},3000)}catch(e){ttsHelp()}};
+ try{if(tts.speaking||tts.pending){tts.cancel();setTimeout(go,80)}else go()}catch(e){ttsHelp()}
+};
+const speak=t=>say([utt(t,voice)]);
+const speakLines=lines=>say(lines.map(([p,t])=>p?utt(t,voice2||voice,voice2?1:1.35):utt(t,voice)));
+if(tts)document.addEventListener('pointerdown',()=>{try{if(!tts.speaking){const u=new SpeechSynthesisUtterance(' ');u.volume=0;tts.speak(u)}}catch(e){}},{once:true});
 const speakLong=t=>speakLines(t.match(/[^.!?]+[.!?]*/g).map(x=>[0,x.trim()]));
-const hush=()=>{try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}};
+const hush=()=>{try{clearTimeout(ttsT);tts&&(tts.speaking||tts.pending)&&tts.cancel()}catch(e){}};
 
 /* xp & stats */
 const addXp=n=>{S.xp+=n;const d=today();if(!S.days.includes(d))S.days.push(d);save();stats()};
@@ -1099,21 +1116,33 @@ const grade=alts=>{
  $('pcHints').innerHTML=hints.length?`<div class="tip">${hints.map(x=>`<p style="margin:4px 0">${esc(x)}</p>`).join('')}</div>`:'';
 };
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let srec=null;
-const micMsg='Không dùng được micro. Hãy cho phép micro trong trình duyệt. Trên link claude.ai micro bị chặn — hãy mở bản GitHub Pages.';
+const GH='https://jstakiz.github.io/hoc-tieng-anh/';
+const micHelp=err=>CTX==='frame'?'Bạn đang mở app bên trong Claude, nơi micro bị chặn. Hãy mở '+GH+' bằng Safari hoặc Chrome.'
+ :IOS&&CTX==='pwa'?'Trên iPhone, nhận diện giọng nói thường không chạy khi mở app từ biểu tượng ngoài màn hình chính. Hãy mở '+GH+' bằng Safari.'
+ :err==='service-not-allowed'&&IOS?'iPhone cần bật Đọc chính tả: Cài đặt → Cài đặt chung → Bàn phím → bật "Bật Đọc chính tả" (và Siri). Sau đó tải lại trang.'
+ :err==='not-allowed'||err==='service-not-allowed'?(IOS?'Bạn chưa cho phép micro. Vào Cài đặt → Safari → Micrô → Cho phép, rồi tải lại trang.':'Bạn chưa cho phép micro. Bấm biểu tượng ổ khóa cạnh thanh địa chỉ → Quyền → Micrô → Cho phép, rồi tải lại trang.')
+ :err==='audio-capture'?'Không tìm thấy micro, hoặc micro đang được ứng dụng khác dùng.'
+ :err==='network'?'Nhận diện giọng nói cần kết nối mạng. Hãy kiểm tra mạng rồi thử lại.'
+ :err==='timeout'?'Micro không phản hồi. '+(IOS?'Hãy kiểm tra Đọc chính tả đã bật (Cài đặt → Cài đặt chung → Bàn phím) và mở bằng Safari.':'Hãy tải lại trang và thử lại.')
+ :'Không nghe thấy gì. Hãy thử lại và nói to, rõ hơn.';
+const micMsg=micHelp('not-allowed');
+let wd=0;
+const micReset=()=>{clearTimeout(wd);srec=null;const b=$('pcMic');b.classList.remove('live');b.innerHTML=MICI+'Bấm và đọc'};
 const listen=()=>{
  const b=$('pcMic'),fb=$('pcFb');
- if(srec){srec.stop();return}
- if(!SRC){fb.className='fb bad';fb.textContent='Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome (Android, máy tính) hoặc Safari (iPhone).';return}
+ if(srec){const r0=srec;try{r0.stop()}catch(e){}clearTimeout(wd);wd=setTimeout(()=>{if(srec===r0){try{r0.abort()}catch(e){}micReset();fb.className='fb bad';fb.textContent=micHelp('timeout')}},1500);return}
+ if(!SRC){fb.className='fb bad';fb.textContent=CTX==='frame'||(IOS&&CTX==='pwa')?micHelp(''):'Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome (Android, máy tính) hoặc Safari (iPhone).';return}
  hush();let alts=null,err='';const r=new SRC();srec=r;
+ wd=setTimeout(()=>{if(srec===r&&!alts){try{r.abort()}catch(e){}micReset();fb.className='fb bad';fb.textContent=micHelp('timeout')}},12000);
  r.lang='en-US';r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
  r.onresult=e=>{const rs=Array.from(e.results),pre=rs.slice(0,-1).map(x=>x[0].transcript).join(' '),last=rs[rs.length-1];
   alts=Array.from(last).map(a=>(pre+' '+a.transcript).trim());$('pcHeard').textContent='Đang nghe: '+alts[0]};
  r.onerror=e=>{err=e.error};
- r.onend=()=>{srec=null;b.classList.remove('live');b.innerHTML=MICI+'Bấm và đọc';
+ r.onend=()=>{if(srec!==r)return;micReset();
   if(alts&&alts[0])return grade(alts);
-  fb.className='fb bad';fb.textContent=err==='not-allowed'||err==='service-not-allowed'||err==='audio-capture'?micMsg:err==='network'?'Cần kết nối mạng để nhận diện giọng nói.':'Không nghe thấy gì. Hãy thử lại và nói to, rõ hơn.'};
+  fb.className='fb bad';fb.textContent=micHelp(err)};
  try{r.start();b.classList.add('live');b.innerHTML=MICI+'Dừng';fb.className='fb';fb.textContent='Đang nghe… hãy đọc to.';$('pcWords').innerHTML='';$('pcHints').innerHTML='';$('pcHeard').textContent=''}
- catch(e){srec=null;fb.className='fb bad';fb.textContent=micMsg}
+ catch(e){micReset();fb.className='fb bad';fb.textContent=micHelp('not-allowed')}
 };
 let mrec=null;
 const recToggle=async(btn,box,label)=>{
@@ -1122,7 +1151,7 @@ const recToggle=async(btn,box,label)=>{
   m.ondataavailable=e=>ch.push(e.data);
   m.onstop=()=>{st.getTracks().forEach(t=>t.stop());const url=URL.createObjectURL(new Blob(ch,{type:m.mimeType||'audio/webm'}));box.innerHTML=`<audio controls src="${url}" style="width:100%;margin-top:10px"></audio>`;mrec=null;btn.classList.remove('live');btn.innerHTML=MICI+label};
   m.start();btn.classList.add('live');btn.innerHTML=MICI+'Dừng ghi'}
- catch(e){mrec=null;box.innerHTML=`<p class="fb bad">${esc(micMsg)}</p>`}
+ catch(e){mrec=null;box.innerHTML=`<p class="fb bad">${esc(micHelp(e&&e.name==='NotAllowedError'?'not-allowed':'audio-capture'))}</p>`}
 };
 
 /* roadmap */
@@ -1192,7 +1221,10 @@ const start=d=>{
  document.addEventListener('change',e=>{if(e.target.classList.contains('slowcb')){S.slow=e.target.checked;save();syncSlow()}});
  $('pcMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;PC.mode=b.dataset.m;renderPCM();newPC()});
  $('pcNext').addEventListener('click',newPC);
- $('pcHear').addEventListener('click',()=>speak(PC.t));
+ $('pcHear').addEventListener('click',()=>{speak(PC.t);const f=$('pcFb');f.className='fb';f.textContent='Đang đọc mẫu…';setTimeout(()=>{if(f.textContent==='Đang đọc mẫu…')f.textContent=''},2500)});
+ $('toast').addEventListener('click',()=>$('toast').hidden=true);
+ $('pcDiag').textContent=`Kiểm tra thiết bị — Giọng đọc: ${tts?'có':'không'} · Nhận diện giọng nói: ${SRC?'có':'không'} · Đang mở: ${CTX==='frame'?'trong Claude':CTX==='pwa'?'app ngoài màn hình chính':'trình duyệt'}`;
+ if(CTX==='frame'||(IOS&&CTX==='pwa')){const w=$('pcWarn');w.hidden=false;w.textContent=micHelp('')}
  $('pcMic').addEventListener('click',listen);
  $('pcRec').addEventListener('click',()=>recToggle($('pcRec'),$('pcAudio'),'Ghi âm'));
  for(const [id,k] of [['rmFrom','f'],['rmTo','t'],['rmMin','m']])$(id).addEventListener('change',e=>{S.rm[k]=e.target.value;save();renderRM()});
