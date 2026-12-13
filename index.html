@@ -51,6 +51,7 @@ button{font-family:inherit}
 .btn.ok{background:var(--ok);color:light-dark(#fff,#0b2417)}
 .btn:disabled{opacity:.45;cursor:default}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.asrrow{justify-content:center;margin-top:12px}.asrrow .chip{min-height:36px;padding:4px 12px;font-size:14px}
 .recbox{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
 .chip{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font:500 15px "Be Vietnam Pro",sans-serif;cursor:pointer}
 .chip[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
@@ -291,6 +292,8 @@ footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
       <p class="q" id="pcT" style="font-size:clamp(26px,6vw,44px)"></p>
       <p class="qs" id="pcSub"></p>
       <div class="row"><button class="btn" id="pcHear">Nghe mẫu</button><button class="btn pri" id="pcMic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-4px;margin-right:4px" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Bấm và đọc</button><button class="btn yel" id="pcNext">Đổi →</button></div>
+      <div class="chips asrrow" id="pcAsr"></div>
+      <p class="note" id="pcAsrNote" style="text-align:center;margin:4px 0 0"></p>
       <div class="fb" id="pcFb" style="text-align:center"></div>
       <div class="words" id="pcWords"></div>
       <p class="note" id="pcHeard" style="text-align:center"></p>
@@ -1140,7 +1143,7 @@ const grade=alts=>{
 };
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let srec=null;
 const ANDROID_TTS='Máy chưa có giọng đọc tiếng Anh. Cách sửa: 1) Mở CH Play, tìm "Dịch vụ lời nói của Google" (Speech Services by Google) → Cài đặt hoặc Cập nhật. 2) Cài đặt → Hệ thống (hoặc Quản lý chung) → Ngôn ngữ và nhập liệu → Đầu ra chuyển văn bản thành giọng nói → chọn Dịch vụ lời nói của Google → bánh răng → Cài đặt dữ liệu giọng nói → tải Tiếng Anh (Hoa Kỳ). 3) Tăng âm lượng phương tiện. 4) Đóng hẳn app rồi mở lại.';
-const ANDROID_SR='Dịch vụ nhận diện giọng nói của máy dừng ngay. Cách sửa: 1) Mở CH Play, cập nhật ứng dụng "Google" và "Dịch vụ lời nói của Google". 2) Cài đặt → Ứng dụng → Google: đảm bảo đang Bật và được quyền Micrô. 3) Cài đặt → Ngôn ngữ và nhập liệu → Nhập bằng giọng nói: chọn Google. 4) Đóng hẳn app rồi mở lại; nếu vẫn lỗi, mở trang bằng Chrome thay vì biểu tượng ngoài màn hình chính. Trong lúc chờ, hãy dùng nút "Ghi âm" ngay bên dưới để tự so sánh với giọng mẫu.';
+const ANDROID_SR='Dịch vụ nhận diện giọng nói của Google trên máy đang bị lỗi. Bấm nút bên dưới để dùng bộ nhận diện chạy ngay trong app (không cần Google). Nếu muốn sửa dịch vụ Google: cập nhật ứng dụng "Google" trên CH Play và cho phép Google dùng Micrô.';
 const micHelp=err=>(micBody(err)+(err&&!['timeout','quick',''].includes(err)?' (mã lỗi: '+err+')':''));
 const micBody=err=>CTX==='frame'?'Bạn đang mở app bên trong Claude, nơi micro bị chặn. Hãy mở '+GH+' bằng Safari hoặc Chrome.'
  :CTX==='inapp'?inappMsg()
@@ -1155,10 +1158,46 @@ const micBody=err=>CTX==='frame'?'Bạn đang mở app bên trong Claude, nơi m
 const micMsg=micHelp('not-allowed');
 let wd=0;
 const micReset=()=>{clearTimeout(wd);srec=null;const b=$('pcMic');b.classList.remove('live');b.innerHTML=MICI+'Bấm và đọc'};
+/* nhận diện ngay trên máy (sherpa-onnx, WebAssembly) — dùng khi dịch vụ của Google trên máy bị lỗi */
+const OA={st:0,p:null,rec:null,run:null};
+const asrNote=t=>{const n=$('pcAsrNote');if(n)n.textContent=t||(S.asr==='local'?(OA.st===2?'Bộ nhận diện trên máy đã sẵn sàng, không cần dịch vụ Google.':'Lần đầu dùng sẽ tải khoảng 55 MB (nên dùng Wi-Fi), các lần sau dùng lại ngay.'):'')};
+const renderAsr=()=>{$('pcAsr').innerHTML=[['google','Nhận diện: Google'],['local','Nhận diện trên máy']].map(([id,n])=>`<button class="chip" data-a="${id}" aria-pressed="${(S.asr||'google')===id}">${n}</button>`).join('');asrNote()};
+const oaLoad=()=>{if(OA.p)return OA.p;OA.st=1;
+ OA.p=new Promise((ok,no)=>{window.Module={locateFile:f=>'asr/'+f,
+  setStatus:t=>{const m=/\((\d+)\/(\d+)\)/.exec(t||'');if(m)asrNote('Đang tải bộ nhận diện… '+Math.round(100*m[1]/m[2])+'% (khoảng 55 MB, chỉ tải 1 lần)')},
+  onRuntimeInitialized:()=>{try{OA.rec=createOnlineRecognizer(window.Module);OA.st=2;asrNote();ok()}catch(e){no(e)}},onAbort:e=>no(e)};
+  const add=f=>new Promise((a,b)=>{const el=document.createElement('script');el.src='asr/'+f;el.onload=a;el.onerror=()=>b(new Error('load '+f));document.head.appendChild(el)});
+  add('sherpa-onnx-asr.js').then(()=>add('sherpa-onnx-wasm-main-asr.js')).catch(no)});
+ OA.p.catch(e=>{OA.st=-1;OA.p=null;DG.mic='lỗi tải bộ nhận diện';renderDiag();asrNote('Không tải được bộ nhận diện. Hãy kiểm tra mạng rồi thử lại.')});
+ return OA.p};
+const oaFinish=(grade_)=>{const R0=OA.run;if(!R0)return;OA.run=null;clearTimeout(wd);
+ try{R0.proc.disconnect();R0.src.disconnect()}catch(e){}R0.ms.getTracks().forEach(t=>t.stop());try{R0.ctx.close()}catch(e){}
+ let txt=R0.txt;try{R0.st.acceptWaveform(16000,new Float32Array(8000));while(OA.rec.isReady(R0.st))OA.rec.decode(R0.st);txt=(R0.done+' '+OA.rec.getResult(R0.st).text).trim()||txt;R0.st.free()}catch(e){}
+ micReset();if(!grade_)return;
+ const fb=$('pcFb');if(txt){DG.mic='nghe được (trên máy)';renderDiag();grade([txt.toLowerCase()])}else{DG.mic='không nghe thấy (trên máy)';renderDiag();fb.className='fb bad';fb.textContent='Không nghe thấy gì. Hãy đọc to, rõ và gần micro hơn.'}};
+const oaListen=async()=>{const b=$('pcMic'),fb=$('pcFb');
+ if(OA.run)return oaFinish(true);
+ if(!navigator.mediaDevices||!window.WebAssembly){fb.className='fb bad';fb.textContent='Trình duyệt này không chạy được bộ nhận diện trên máy. Hãy cập nhật Chrome.';return}
+ hush();fb.className='fb';
+ if(OA.st!==2){fb.textContent='Đang chuẩn bị bộ nhận diện…';b.disabled=true;try{await oaLoad()}catch(e){b.disabled=false;fb.className='fb bad';fb.textContent='Không tải được bộ nhận diện trên máy. Hãy kiểm tra mạng rồi bấm lại.';return}b.disabled=false}
+ let ms;try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){DG.perm='denied';DG.mic='lỗi '+(e&&e.name);renderDiag();fb.className='fb bad';fb.textContent=micHelp('not-allowed');return}
+ DG.perm='granted';const AC=window.AudioContext||window.webkitAudioContext;let ctx;try{ctx=new AC({sampleRate:16000})}catch(e){ctx=new AC()}
+ const src=ctx.createMediaStreamSource(ms),proc=ctx.createScriptProcessor(4096,1,1),sr=ctx.sampleRate;
+ const R0={ms,ctx,src,proc,st:OA.rec.createStream(),txt:'',done:'',heard:false,t0:Date.now()};OA.run=R0;
+ proc.onaudioprocess=e=>{if(OA.run!==R0)return;let x=e.inputBuffer.getChannelData(0);
+  if(sr!==16000){const k=sr/16000,n=Math.floor(x.length/k),y=new Float32Array(n);for(let i=0;i<n;i++)y[i]=x[Math.floor(i*k)];x=y}else x=new Float32Array(x);
+  R0.st.acceptWaveform(16000,x);while(OA.rec.isReady(R0.st))OA.rec.decode(R0.st);
+  const t=OA.rec.getResult(R0.st).text.trim(),all=(R0.done+' '+t).trim();if(all&&all!==R0.txt){R0.txt=all;R0.heard=true;$('pcHeard').textContent='Đang nghe: '+all.toLowerCase()}
+  if(OA.rec.isEndpoint(R0.st)){if(t)R0.done=(R0.done+' '+t).trim();OA.rec.reset(R0.st);if(R0.heard)oaFinish(true)}};
+ src.connect(proc);proc.connect(ctx.destination);
+ clearTimeout(wd);wd=setTimeout(()=>{if(OA.run===R0)oaFinish(true)},12000);
+ b.classList.add('live');b.innerHTML=MICI+'Dừng';fb.textContent='Đang nghe… hãy đọc to (nhận diện trên máy).';$('pcWords').innerHTML='';$('pcHints').innerHTML='';$('pcHeard').textContent=''};
+const offerLocal=()=>{if(S.asr==='local')return;const fb=$('pcFb'),bt=document.createElement('button');bt.className='btn pri';bt.style.marginTop='10px';bt.textContent='Dùng nhận diện trên máy (không cần Google)';bt.onclick=()=>{S.asr='local';save();renderAsr();oaListen()};fb.append(document.createElement('br'),bt)};
 const listen=()=>{
+ if(S.asr==='local')return oaListen();
  const b=$('pcMic'),fb=$('pcFb');
  if(srec){const r0=srec;try{r0.stop()}catch(e){}clearTimeout(wd);wd=setTimeout(()=>{if(srec===r0){try{r0.abort()}catch(e){}micReset();fb.className='fb bad';fb.textContent=micHelp('timeout')}},1500);return}
- if(!SRC){fb.className='fb bad';fb.textContent=CTX==='frame'||(IOS&&CTX==='pwa')?micHelp(''):'Trình duyệt này chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome (Android, máy tính) hoặc Safari (iPhone).';return}
+ if(!SRC){fb.className='fb bad';fb.textContent=CTX==='frame'||(IOS&&CTX==='pwa')?micHelp(''):'Trình duyệt này chưa hỗ trợ nhận diện giọng nói của Google.';if(CTX!=='frame')offerLocal();return}
  if(navigator.mediaDevices&&DG.perm!=='granted'&&!listen.pre){listen.pre=1;
   fb.className='fb';fb.textContent='Đang xin quyền dùng micro… hãy bấm Cho phép.';
   navigator.mediaDevices.getUserMedia({audio:true}).then(m=>{m.getTracks().forEach(t=>t.stop());DG.perm='granted';renderDiag();fb.className='fb good';fb.textContent='Đã bật micro. Bấm "Bấm và đọc" lần nữa để đọc.'},e=>{DG.perm='denied';DG.mic='lỗi '+(e&&e.name||'not-allowed');renderDiag();fb.className='fb bad';fb.textContent=micHelp('not-allowed')});return}
@@ -1173,7 +1212,7 @@ const listen=()=>{
   if(err==='aborted'&&!listen.retry&&Date.now()-t0<2500){listen.retry=1;setTimeout(listen,350);return}
   listen.retry=0;
   if(!err&&Date.now()-t0<1500){err='quick';DG.mic='dừng ngay, không có mã lỗi';renderDiag()}
-  fb.className='fb bad';fb.textContent=micHelp(err)};
+  fb.className='fb bad';fb.textContent=micHelp(err);if(err!=='not-allowed'&&err!=='no-speech'&&CTX!=='frame')offerLocal()};
  try{r.start();b.classList.add('live');b.innerHTML=MICI+'Dừng';fb.className='fb';fb.textContent='Đang nghe… hãy đọc to.';$('pcWords').innerHTML='';$('pcHints').innerHTML='';$('pcHeard').textContent=''}
  catch(e){micReset();fb.className='fb bad';fb.textContent=micHelp('not-allowed')}
 };
@@ -1211,7 +1250,7 @@ const renderRM=()=>{
 };
 
 const renderDiag=()=>{const el=$('pcDiag');if(!el)return;const ev=enVoices(),tv=tts?tts.getVoices().length:0;
- el.textContent=`Kiểm tra thiết bị — ${IOS?'iPhone/iPad':ANDROID?'Android':'Máy tính'} · ${BROWSER} · Mở: ${CTX==='frame'?'trong Claude':CTX==='inapp'?'trong ứng dụng khác':CTX==='pwa'?'app ngoài màn hình chính':'trình duyệt'} · Giọng đọc: ${tts?ev+' giọng tiếng Anh / '+tv+' giọng':'không hỗ trợ'} (lần cuối: ${DG.tts}) · Nhận diện giọng nói: ${SRC?'có':'không'} · Quyền micro: ${DG.perm} · Micro lần cuối: ${DG.mic}`};
+ el.textContent=`Kiểm tra thiết bị — ${IOS?'iPhone/iPad':ANDROID?'Android':'Máy tính'} · ${BROWSER} · Mở: ${CTX==='frame'?'trong Claude':CTX==='inapp'?'trong ứng dụng khác':CTX==='pwa'?'app ngoài màn hình chính':'trình duyệt'} · Giọng đọc: ${tts?ev+' giọng tiếng Anh / '+tv+' giọng':'không hỗ trợ'} (lần cuối: ${DG.tts}) · Nhận diện giọng nói: ${SRC?'có':'không'} · Đang dùng: ${S.asr==='local'?'trên máy ('+({0:'chưa tải',1:'đang tải',2:'sẵn sàng','-1':'lỗi tải'})[OA.st]+')':'Google'} · Quyền micro: ${DG.perm} · Micro lần cuối: ${DG.mic}`};
 /* daily plan */
 const PLAN=[['vocab','Học 10 thẻ từ vựng','Tab Từ vựng'],['quiz','Làm 10 câu kiểm tra','Tab Kiểm tra'],['pron','Luyện 1 bài phát âm','Tab Phát âm — đọc to theo từng cặp từ'],['build','Ghép đúng 3 câu','Tab Ghép câu']];
 const renderPlan=()=>{if(!S.plan||S.plan.date!==today())S.plan={date:today(),done:[],xp:false};
@@ -1262,6 +1301,8 @@ const start=d=>{
  $('pcCopy').addEventListener('click',()=>{const t=$('pcDiag').textContent+' · UA: '+UA;const ok=()=>toast('Đã sao chép. Hãy dán vào khung chat gửi Claude.');try{navigator.clipboard.writeText(t).then(ok,()=>toast(t))}catch(e){toast(t)}});
  if(CTX==='frame'||CTX==='inapp'||(IOS&&CTX==='pwa')){const w=$('pcWarn');w.hidden=false;w.textContent=micHelp('')}
  $('pcMic').addEventListener('click',listen);
+ $('pcAsr').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;if(OA.run)oaFinish(false);if(srec){try{srec.abort()}catch(_){}micReset()}S.asr=c.dataset.a;save();renderAsr();$('pcFb').textContent='';if(S.asr==='local'&&OA.st!==2&&CTX!=='frame')oaLoad().catch(()=>{})});
+ renderAsr();
  $('pcRec').addEventListener('click',()=>recToggle($('pcRec'),$('pcAudio'),'Ghi âm'));
  $('pcAudio').addEventListener('click',e=>{if(!e.target.closest('#pcCmp'))return;const me=$('pcAudio').querySelector('audio');playClips([[0,PC.t]],r=>{ttsSpeak(PC.t);setTimeout(()=>me&&me.play(),2500)},()=>setTimeout(()=>{me.currentTime=0;me.play()},400))});
  for(const [id,k] of [['rmFrom','f'],['rmTo','t'],['rmMin','m']])$(id).addEventListener('change',e=>{S.rm[k]=e.target.value;save();renderRM()});
