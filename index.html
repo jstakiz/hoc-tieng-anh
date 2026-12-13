@@ -1170,28 +1170,49 @@ const oaLoad=()=>{if(OA.p)return OA.p;OA.st=1;
   add('sherpa-onnx-asr.js').then(()=>add('sherpa-onnx-wasm-main-asr.js')).catch(no)});
  OA.p.catch(e=>{OA.st=-1;OA.p=null;DG.mic='lỗi tải bộ nhận diện';renderDiag();asrNote('Không tải được bộ nhận diện. Hãy kiểm tra mạng rồi thử lại.')});
  return OA.p};
-const oaFinish=(grade_)=>{const R0=OA.run;if(!R0)return;OA.run=null;clearTimeout(wd);
- try{R0.proc.disconnect();R0.src.disconnect()}catch(e){}R0.ms.getTracks().forEach(t=>t.stop());try{R0.ctx.close()}catch(e){}
- let txt=R0.txt;try{R0.st.acceptWaveform(16000,new Float32Array(8000));while(OA.rec.isReady(R0.st))OA.rec.decode(R0.st);txt=(R0.done+' '+OA.rec.getResult(R0.st).text).trim()||txt;R0.st.free()}catch(e){}
- micReset();if(!grade_)return;
- const fb=$('pcFb');if(txt){DG.mic='nghe được (trên máy)';renderDiag();grade([txt.toLowerCase()])}else{DG.mic='không nghe thấy (trên máy)';renderDiag();fb.className='fb bad';fb.textContent='Không nghe thấy gì. Hãy đọc to, rõ và gần micro hơn.'}};
+const oaDecode=samples=>{const st=OA.rec.createStream();st.acceptWaveform(16000,samples);st.acceptWaveform(16000,new Float32Array(9600));while(OA.rec.isReady(st))OA.rec.decode(st);const t=OA.rec.getResult(st).text.trim();st.free();return t};
+const oaBlob=async R0=>{if(!R0.mr)return '';if(R0.mr.state!=='inactive'){await new Promise(r=>{R0.mr.onstop=r;try{R0.mr.stop()}catch(e){r()}})}
+ const blob=new Blob(R0.ch,{type:R0.mr.mimeType||'audio/webm'});R0.bytes=blob.size;if(!blob.size)return '';
+ const AC=window.AudioContext||window.webkitAudioContext,ab=await blob.arrayBuffer(),buf=await (OA.ctx||new AC()).decodeAudioData(ab);
+ const off=new OfflineAudioContext(1,Math.max(1,Math.ceil(buf.duration*16000)),16000),sn=off.createBufferSource();sn.buffer=buf;sn.connect(off.destination);sn.start();
+ const x=(await off.startRendering()).getChannelData(0);let pk=0;for(let k=0;k<x.length;k++)pk=Math.max(pk,Math.abs(x[k]));R0.peak2=pk;
+ if(pk>0&&pk<.3){const g=Math.min(20,.5/pk);for(let k=0;k<x.length;k++)x[k]*=g}
+ return oaDecode(x)};
+const oaFinish=async grade_=>{const R0=OA.run;if(!R0)return;OA.run=null;clearTimeout(wd);clearTimeout(R0.auto);
+ const fb=$('pcFb'),b=$('pcMic');b.classList.remove('live');b.innerHTML=MICI+'Đang chấm…';b.disabled=true;
+ try{R0.proc.disconnect();R0.src.disconnect()}catch(e){}
+ let txt='';try{R0.st.acceptWaveform(16000,new Float32Array(9600));while(OA.rec.isReady(R0.st))OA.rec.decode(R0.st);txt=(R0.done+' '+OA.rec.getResult(R0.st).text).trim();R0.st.free()}catch(e){}
+ let via='trực tiếp';if(!txt&&grade_){try{txt=await oaBlob(R0);via='bản ghi'}catch(e){R0.err=(e&&e.name)||'decode'}}else{try{R0.mr&&R0.mr.state!=='inactive'&&R0.mr.stop()}catch(e){}}
+ R0.ms.getTracks().forEach(t=>t.stop());b.disabled=false;micReset();if(!grade_)return;
+ const info=`khung ${R0.frames}, mức ${R0.peak.toFixed(3)}${R0.peak2!=null?', bản ghi '+R0.peak2.toFixed(3):''}, ${R0.bytes!=null?R0.bytes+' byte, ':''}${R0.ctxs} ${R0.sr}Hz${R0.err?', lỗi '+R0.err:''}`;
+ if(txt){DG.mic='nghe được (trên máy, '+via+')';renderDiag();grade([txt.toLowerCase()])}
+ else{DG.mic='không nghe thấy (trên máy: '+info+')';renderDiag();fb.className='fb bad';
+  fb.textContent=(R0.frames===0&&!R0.bytes)?'Micro không gửi được âm thanh vào app. Hãy đóng hẳn app, mở lại rồi thử lại.':(Math.max(R0.peak,R0.peak2||0)<.01)?'Âm thanh thu được gần như im lặng. Hãy đọc to hơn, để điện thoại gần miệng.':'Máy có nghe thấy tiếng nhưng chưa nhận ra từ nào. Hãy đọc chậm, rõ từng từ rồi thử lại.'}};
 const oaListen=async()=>{const b=$('pcMic'),fb=$('pcFb');
  if(OA.run)return oaFinish(true);
+ if(b.disabled)return;
  if(!navigator.mediaDevices||!window.WebAssembly){fb.className='fb bad';fb.textContent='Trình duyệt này không chạy được bộ nhận diện trên máy. Hãy cập nhật Chrome.';return}
  hush();fb.className='fb';
- if(OA.st!==2){fb.textContent='Đang chuẩn bị bộ nhận diện…';b.disabled=true;try{await oaLoad()}catch(e){b.disabled=false;fb.className='fb bad';fb.textContent='Không tải được bộ nhận diện trên máy. Hãy kiểm tra mạng rồi bấm lại.';return}b.disabled=false}
- let ms;try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){DG.perm='denied';DG.mic='lỗi '+(e&&e.name);renderDiag();fb.className='fb bad';fb.textContent=micHelp('not-allowed');return}
- DG.perm='granted';const AC=window.AudioContext||window.webkitAudioContext;let ctx;try{ctx=new AC({sampleRate:16000})}catch(e){ctx=new AC()}
+ const AC=window.AudioContext||window.webkitAudioContext;if(!OA.ctx)OA.ctx=new AC();try{OA.ctx.resume()}catch(e){}
+ if(OA.st!==2){fb.textContent='Đang chuẩn bị bộ nhận diện…';b.disabled=true;try{await oaLoad()}catch(e){b.disabled=false;fb.className='fb bad';fb.textContent='Không tải được bộ nhận diện trên máy. Hãy kiểm tra mạng rồi bấm lại.';return}b.disabled=false;
+  if(OA.ctx.state!=='running'){fb.className='fb good';fb.textContent='Bộ nhận diện đã sẵn sàng. Bấm "Bấm và đọc" để bắt đầu đọc.';return}}
+ let ms;try{ms=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){DG.perm='denied';DG.mic='lỗi '+(e&&e.name);renderDiag();fb.className='fb bad';fb.textContent=micHelp('not-allowed');return}
+ DG.perm='granted';const ctx=OA.ctx;try{await ctx.resume()}catch(e){}
  const src=ctx.createMediaStreamSource(ms),proc=ctx.createScriptProcessor(4096,1,1),sr=ctx.sampleRate;
- const R0={ms,ctx,src,proc,st:OA.rec.createStream(),txt:'',done:'',heard:false,t0:Date.now()};OA.run=R0;
- proc.onaudioprocess=e=>{if(OA.run!==R0)return;let x=e.inputBuffer.getChannelData(0);
-  if(sr!==16000){const k=sr/16000,n=Math.floor(x.length/k),y=new Float32Array(n);for(let i=0;i<n;i++)y[i]=x[Math.floor(i*k)];x=y}else x=new Float32Array(x);
+ const R0={ms,src,proc,st:OA.rec.createStream(),txt:'',done:'',heard:false,frames:0,peak:0,ch:[],sr,ctxs:ctx.state,mr:null};OA.run=R0;
+ try{R0.mr=new MediaRecorder(ms);R0.mr.ondataavailable=e=>e.data&&e.data.size&&R0.ch.push(e.data);R0.mr.start()}catch(e){R0.mr=null}
+ proc.onaudioprocess=e=>{if(OA.run!==R0)return;const x0=e.inputBuffer.getChannelData(0);R0.frames++;
+  let pk=0;for(let k=0;k<x0.length;k++)pk=Math.max(pk,Math.abs(x0[k]));R0.peak=Math.max(R0.peak,pk);
+  let x;if(sr!==16000){const k=sr/16000,n=Math.floor(x0.length/k);x=new Float32Array(n);for(let q=0;q<n;q++){const a=Math.floor(q*k),z=Math.max(a+1,Math.floor((q+1)*k));let sm=0;for(let m=a;m<z;m++)sm+=x0[m];x[q]=sm/(z-a)}}else x=new Float32Array(x0);
   R0.st.acceptWaveform(16000,x);while(OA.rec.isReady(R0.st))OA.rec.decode(R0.st);
-  const t=OA.rec.getResult(R0.st).text.trim(),all=(R0.done+' '+t).trim();if(all&&all!==R0.txt){R0.txt=all;R0.heard=true;$('pcHeard').textContent='Đang nghe: '+all.toLowerCase()}
+  const t=OA.rec.getResult(R0.st).text.trim(),all=(R0.done+' '+t).trim();
+  if(all&&all!==R0.txt){R0.txt=all;R0.heard=true;$('pcHeard').textContent='Đang nghe: '+all.toLowerCase()}
+  else if(!R0.heard)$('pcHeard').textContent='Mức âm thanh: '+'▮'.repeat(Math.min(10,Math.round(pk*25)))+'▯'.repeat(10-Math.min(10,Math.round(pk*25)));
   if(OA.rec.isEndpoint(R0.st)){if(t)R0.done=(R0.done+' '+t).trim();OA.rec.reset(R0.st);if(R0.heard)oaFinish(true)}};
  src.connect(proc);proc.connect(ctx.destination);
- clearTimeout(wd);wd=setTimeout(()=>{if(OA.run===R0)oaFinish(true)},12000);
- b.classList.add('live');b.innerHTML=MICI+'Dừng';fb.textContent='Đang nghe… hãy đọc to (nhận diện trên máy).';$('pcWords').innerHTML='';$('pcHints').innerHTML='';$('pcHeard').textContent=''};
+ const nw=(PC.t||'').split(/\s+/).length,secs=Math.min(12,Math.max(4,Math.round(3+.6*nw)));
+ clearTimeout(wd);R0.auto=setTimeout(()=>{if(OA.run===R0)oaFinish(true)},secs*1000);
+ b.classList.add('live');b.innerHTML=MICI+'Dừng';fb.textContent=`Đang nghe… hãy đọc to (tự dừng sau ${secs} giây, hoặc bấm Dừng).`;$('pcWords').innerHTML='';$('pcHints').innerHTML='';$('pcHeard').textContent=''};
 const offerLocal=()=>{if(S.asr==='local')return;const fb=$('pcFb'),bt=document.createElement('button');bt.className='btn pri';bt.style.marginTop='10px';bt.textContent='Dùng nhận diện trên máy (không cần Google)';bt.onclick=()=>{S.asr='local';save();renderAsr();oaListen()};fb.append(document.createElement('br'),bt)};
 const listen=()=>{
  if(S.asr==='local')return oaListen();
