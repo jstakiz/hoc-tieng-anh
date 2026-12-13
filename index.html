@@ -2,9 +2,15 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Học tiếng Anh mỗi ngày</title>
-<meta name="claude:search" content="An English learning app for Vietnamese speakers, with four levels from beginner A1 to advanced C1. It has flashcards by topic, quizzes, listening practice, pronunciation drills, a sentence-building grammar game, and an IELTS section with reading, listening, writing and speaking practice. Explanations are in Vietnamese and words are read aloud. It looks like a bright red and yellow study app with a large flashcard. Also known as a vocabulary trainer, ESL app or IELTS prep tool.">
+<meta name="claude:search" content="An English learning app for Vietnamese speakers, with four levels from beginner A1 to advanced C1. It has flashcards by topic, a daily study plan and study tips, quizzes, listening practice, pronunciation drills, a sentence-building grammar game, and an IELTS section with reading, listening, writing and speaking practice. Explanations are in Vietnamese and words are read aloud. It looks like a bright red and yellow study app with a large swipeable flashcard, and a bottom tab bar on phones. Also known as a vocabulary trainer, ESL app or IELTS prep tool.">
+<meta name="theme-color" content="#c8102e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Học tiếng Anh">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -34,7 +40,7 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);opacity:1}
  .stat b{font-size:18px;display:inline;margin-right:4px}
  .stat span{font-size:13px}
  nav{padding:0 8px}
- nav .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}
+ nav .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
  nav button{padding:10px 2px;font-size:14px}
 }
 button{font-family:inherit}
@@ -56,13 +62,13 @@ button{font-family:inherit}
 .grid.eq{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 @media(max-width:760px){.grid,.grid.eq{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border-radius:24px;padding:clamp(18px,4vw,36px);border:2px solid var(--line);box-shadow:0 8px 0 var(--line)}
-.flash{min-height:320px;padding-bottom:48px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;position:relative}
+.flash{touch-action:pan-y;user-select:none;-webkit-user-select:none;min-height:320px;padding-bottom:48px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;position:relative}
 .flash .w{font-size:clamp(36px,8vw,64px);font-weight:800;line-height:1.05;color:var(--red);overflow-wrap:anywhere}
 .flash .ipa{font-size:20px;color:var(--mute);margin-top:6px}
 .flash .vi{font-size:clamp(24px,4vw,34px);font-weight:700;margin-top:8px}
 .flash .ex{margin-top:14px;font-size:18px}
 .flash .exv{color:var(--mute);font-size:16px}
-.flash .hint{position:absolute;bottom:14px;font-size:13px;color:var(--mute)}
+.flash .hint{position:absolute;bottom:14px;left:12px;right:12px;font-size:13px;color:var(--mute)}
 .count{position:absolute;top:16px;left:20px;font-size:14px;color:var(--mute)}
 .say{border:0;width:52px;height:52px;border-radius:50%;background:var(--yel);color:#1b1214;cursor:pointer;display:inline-grid;place-items:center;margin-top:14px;flex:none}
 .say svg{width:24px;height:24px}
@@ -132,6 +138,56 @@ details ul{padding-left:20px}
 .clock{font-size:clamp(40px,8vw,60px);font-weight:800;color:var(--red);text-align:center;line-height:1;margin-top:14px;font-variant-numeric:tabular-nums}
 .wc{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:10px 0 6px;font-weight:600}
 .chart{width:100%;height:280px;display:block;margin-top:8px}
+nav svg{width:22px;height:22px;display:none}
+.sh,.swipe,.jump{display:none}
+@media(max-width:600px){
+ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+ header.band{padding-top:max(12px,env(safe-area-inset-top,0px));padding-bottom:12px}
+ header .wrap{flex-wrap:nowrap;align-items:center;gap:10px}
+ h1{font-size:21px;flex:none}
+ .lg{display:none}.sh,.swipe{display:inline}
+ .stats{flex-wrap:nowrap;gap:5px}
+ .stat{padding:4px 8px}
+ .stat b{font-size:16px}
+ nav{position:fixed;top:auto;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);padding:4px 2px max(4px,env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgb(0 0 0/.06)}
+ nav button{color:var(--mute);opacity:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:600;padding:6px 0;border-radius:12px;min-height:56px}
+ nav button svg{display:block}
+ nav button span{white-space:nowrap}
+ .lvl>span{display:none}
+ nav button[aria-selected=true]{background:var(--soft);color:var(--red)}
+ main.band{padding-top:14px}
+ .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
+ .chips::-webkit-scrollbar,.lvl::-webkit-scrollbar{display:none}
+ .lvl{scrollbar-width:none}
+ .chip{flex:none}
+ .flash{min-height:250px}
+ .fr{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr)}
+ .fr .btn{padding-inline:6px}
+ .card{border-radius:18px;box-shadow:0 5px 0 var(--line)}
+ .jump{display:block;width:100%;margin:0 0 14px}
+ textarea{min-height:200px}
+ .grid{gap:18px}
+}
+.plan{display:grid;gap:8px;margin:14px 0}
+.plan label{display:flex;gap:12px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 14px;min-height:56px;cursor:pointer;font-weight:500}
+.plan input{width:22px;height:22px;accent-color:var(--ok);flex:none}
+.plan label:has(input:checked){border-color:var(--ok)}
+.plan small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.hrs{display:grid;gap:10px;margin:12px 0}
+.hrs div{display:grid;grid-template-columns:2.5em minmax(0,1fr) auto;white-space:nowrap;gap:10px;align-items:center;font-size:15px}
+.hrs i{display:block;height:14px;background:var(--red);border-radius:7px}
+.tips h3{color:var(--red)}
+.tips ul{margin:0;padding-left:20px}
+.tips li{margin-bottom:8px}
+.mis{display:grid;gap:10px}
+.mis div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr);gap:12px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+.mis s{color:var(--bad)}.mis b{color:var(--ok)}.mis span{color:var(--mute);font-size:15px}
+@media(max-width:600px){.mis div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.res{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.res li{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+.res a{color:var(--red);font-weight:700;overflow-wrap:anywhere}
+.res span{display:block;color:var(--mute);font-size:15px}
+h2.sec{margin:32px 0 14px}
 [hidden]{display:none!important}
 footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
 @media(prefers-reduced-motion:no-preference){.opt,.tok{transition:transform .12s}.tok:active,.opt:active{transform:scale(.97)}}
@@ -139,19 +195,20 @@ footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
 </head>
 <body>
 <header class="band"><div class="wrap">
-  <div><h1>Học tiếng Anh mỗi ngày</h1><p>Từ cơ bản đến IELTS — giải thích bằng tiếng Việt.</p></div>
+  <div><h1>Học tiếng Anh<span class="lg"> mỗi ngày</span></h1><p>Từ cơ bản đến IELTS — giải thích bằng tiếng Việt.</p></div>
   <div class="stats">
     <div class="stat"><b id="sXp">0</b><span>XP</span></div>
-    <div class="stat"><b id="sStreak">0</b><span>ngày liên tiếp</span></div>
-    <div class="stat"><b id="sKnown">0</b><span>từ đã nhớ</span></div>
+    <div class="stat"><b id="sStreak">0</b><span><span class="lg">ngày liên tiếp</span><span class="sh">ngày</span></span></div>
+    <div class="stat"><b id="sKnown">0</b><span><span class="lg">từ đã nhớ</span><span class="sh">từ</span></span></div>
   </div>
 </div></header>
 <nav><div class="wrap" role="tablist">
-  <button role="tab" data-t="vocab" aria-selected="true">Từ vựng</button>
-  <button role="tab" data-t="quiz" aria-selected="false">Kiểm tra</button>
-  <button role="tab" data-t="pron" aria-selected="false">Phát âm</button>
-  <button role="tab" data-t="build" aria-selected="false">Ghép câu</button>
-  <button role="tab" data-t="ielts" aria-selected="false">IELTS</button>
+  <button role="tab" data-t="vocab" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg><span>Từ vựng</span></button>
+  <button role="tab" data-t="quiz" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><span>Kiểm tra</span></button>
+  <button role="tab" data-t="pron" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg><span>Phát âm</span></button>
+  <button role="tab" data-t="build" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg><span>Ghép câu</span></button>
+  <button role="tab" data-t="ielts" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg><span>IELTS</span></button>
+  <button role="tab" data-t="tips" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Mẹo</span></button>
 </div></nav>
 
 <main class="band"><div class="wrap">
@@ -163,8 +220,8 @@ footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
   <div class="grid">
     <div>
       <div class="card flash" id="flash" tabindex="0" role="button" aria-label="Lật thẻ"></div>
-      <div class="row">
-        <button class="btn" id="prev">← Trước</button>
+      <div class="row fr">
+        <button class="btn" id="prev" aria-label="Thẻ trước">←</button>
         <button class="btn pri" id="again">Chưa nhớ</button>
         <button class="btn ok" id="got">Đã nhớ ✓</button>
       </div>
@@ -225,6 +282,19 @@ footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
   <p class="lead">Đề và bài mẫu do Claude soạn theo đúng dạng đề IELTS, không phải đề thi thật. Đề chính thức: ielts.org và bộ sách Cambridge IELTS.</p>
   <div class="chips" id="iSub"></div>
   <div id="iBody"></div>
+</section>
+
+<section id="tips" hidden>
+  <div class="grid">
+    <div class="card"><h2>Kế hoạch 20 phút hôm nay</h2><p class="lead">Học đều mỗi ngày quan trọng hơn học nhiều một lúc. Đánh dấu khi làm xong — hoàn thành cả 4 việc được +20 XP. Danh sách tự làm mới mỗi ngày.</p><div class="plan" id="plan"></div><div class="bar"><i id="planBar" style="width:0"></i></div></div>
+    <aside class="card side"><h2>Mất bao lâu để lên một bậc?</h2><p>Số giờ học có hướng dẫn, tính từ lúc bắt đầu (khoảng):</p><div class="hrs"><div><b>A2</b><i style="width:25%"></i><span>180–200 giờ</span></div><div><b>B1</b><i style="width:50%"></i><span>350–400 giờ</span></div><div><b>B2</b><i style="width:75%"></i><span>500–600 giờ</span></div><div><b>C1</b><i style="width:100%"></i><span>700–800 giờ</span></div></div><p class="note">Nguồn: Cambridge English, "Guided learning hours" (support.cambridgeenglish.org). Thời gian thực tế khác nhau tùy người và lượng tự học thêm.</p></aside>
+  </div>
+  <h2 class="sec">Mẹo học hiệu quả</h2>
+  <div class="lessons tips"><div class="lesson"><h3>Từ vựng</h3><ul><li>Học theo <b>cụm từ</b> thay vì từ đơn lẻ: "make a decision", "heavy rain". Người bản xứ nói theo cụm (collocation).</li><li>Ôn lại sau <b>1, 3, 7 và 30 ngày</b> — đúng lúc não sắp quên.</li><li>Đặt một câu về chính bạn với mỗi từ mới; câu gắn với bản thân nhớ lâu hơn.</li><li>5–10 từ mới mỗi ngày là đủ. Quan trọng là dùng được, không phải biết nhiều.</li></ul></div><div class="lesson"><h3>Nghe</h3><ul><li><b>Shadowing</b>: nghe một câu, dừng lại, nhại theo đúng ngữ điệu. 10 phút mỗi ngày.</li><li>Xem phim với phụ đề <b>tiếng Anh</b>, không dùng phụ đề tiếng Việt.</li><li>Bắt đầu với nội dung chậm và rõ (BBC 6 Minute English), rồi tăng dần.</li><li>Nghe một bài nhiều lần cho đến khi hiểu hết tốt hơn nghe nhiều bài một lần.</li></ul></div><div class="lesson"><h3>Nói và phát âm</h3><ul><li>Ghi âm giọng mình rồi so với bản gốc — bạn sẽ nghe ra lỗi âm cuối.</li><li>Tự nói một mình: mô tả bằng tiếng Anh việc bạn đang làm.</li><li>Đừng dịch từng chữ từ tiếng Việt; học nguyên câu mẫu rồi thay từ.</li><li>Đừng sợ sai: người nghe quan tâm bạn nói gì, không ngồi chấm ngữ pháp.</li></ul></div><div class="lesson"><h3>Đọc và viết</h3><ul><li>Đọc sách hơi dễ hơn trình độ một chút (graded readers) để đọc nhiều mà không mệt.</li><li>Viết nhật ký <b>3 câu</b> mỗi tối bằng tiếng Anh.</li><li>Dán bài viết vào Claude để được chữa lỗi và giải thích vì sao sai.</li><li>Chép những câu hay gặp khi đọc vào sổ tay và dùng lại khi viết.</li></ul></div><div class="lesson"><h3>Đưa tiếng Anh vào đời sống</h3><ul><li>Đổi ngôn ngữ điện thoại sang tiếng Anh.</li><li>Theo dõi kênh YouTube, podcast tiếng Anh về chủ đề bạn thích.</li><li>Tập nghĩ bằng tiếng Anh khi đi đường: "Hôm nay mình sẽ làm gì?"</li><li>Tìm một người học cùng để giữ động lực.</li></ul></div><div class="lesson"><h3>Luyện IELTS</h3><ul><li>Làm đề có bấm giờ như thi thật, rồi phân tích kỹ từng câu sai.</li><li>Đọc <b>band descriptors</b> (tiêu chí chấm) trên ielts.org để biết giám khảo cần gì.</li><li>Luyện bằng bộ sách <b>Cambridge IELTS</b> — đề thi thật các năm trước.</li><li>Writing: lập dàn ý 5 phút trước khi viết, chừa 3 phút cuối để soát lỗi.</li></ul></div></div>
+  <h2 class="sec">Lỗi người Việt hay mắc</h2>
+  <div class="mis"><div><s>I very like it.</s><b>I really like it.</b><span>"very" không đứng trước động từ.</span></div><div><s>He go to school.</s><b>He goes to school.</b><span>Ngôi thứ 3 số ít phải thêm -s/-es.</span></div><div><s>I am agree.</s><b>I agree.</b><span>"agree" là động từ, không cần "am".</span></div><div><s>We discussed about it.</s><b>We discussed it.</b><span>"discuss" không đi với "about".</span></div><div><s>I have 25 years old.</s><b>I am 25 years old.</b><span>Nói tuổi dùng "be", không dùng "have".</span></div><div><s>Yesterday I go to the market.</s><b>Yesterday I went to the market.</b><span>Chuyện đã qua phải chia thì quá khứ.</span></div><div><s>She is boring with the film.</s><b>She is bored with the film.</b><span>Cảm xúc của người dùng đuôi -ed.</span></div><div><s>Can you borrow me your pen?</s><b>Can you lend me your pen?</b><span>lend = cho mượn, borrow = mượn.</span></div><div><s>Open the light.</s><b>Turn on the light.</b><span>"Mở đèn" trong tiếng Anh là "turn on".</span></div></div>
+  <h2 class="sec">Nguồn học miễn phí</h2>
+  <ul class="res"><li><a href="https://learnenglish.britishcouncil.org" target="_blank" rel="noopener">British Council LearnEnglish</a><span>Bài học theo bậc A1–C1</span></li><li><a href="https://www.bbc.co.uk/learningenglish" target="_blank" rel="noopener">BBC Learning English</a><span>Nghe, phát âm, 6 Minute English</span></li><li><a href="https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-english-practice-tests" target="_blank" rel="noopener">Take IELTS – British Council</a><span>Đề luyện IELTS miễn phí</span></li><li><a href="https://ielts.org" target="_blank" rel="noopener">IELTS.org</a><span>Thông tin, đề mẫu và tiêu chí chấm chính thức</span></li><li><a href="https://ieltsliz.com" target="_blank" rel="noopener">IELTS Liz</a><span>Mẹo và bài mẫu Writing, Speaking</span></li><li><a href="https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000" target="_blank" rel="noopener">Oxford 3000/5000</a><span>Danh sách từ vựng quan trọng theo bậc</span></li></ul>
 </section>
 
 </div></main>
@@ -397,7 +467,79 @@ const TOPICS=[
   W('in contrast','/ɪn ˈkɑːntræst/','ngược lại','In contrast, sales in Asia fell.','Ngược lại, doanh số ở châu Á giảm.'),
   W('to illustrate','/tə ˈɪləstreɪt/','để minh họa','To illustrate, consider the case of Singapore.','Để minh họa, hãy xem trường hợp Singapore.'),
   W('on balance','/ɑːn ˈbæləns/','xét tổng thể','On balance, I believe the advantages are greater.','Xét tổng thể, tôi tin lợi ích lớn hơn.'),
-  W('provided that','/prəˈvaɪdɪd ðæt/','miễn là','You can go, provided that you finish your work.','Bạn có thể đi, miễn là làm xong việc.')]}
+  W('provided that','/prəˈvaɪdɪd ðæt/','miễn là','You can go, provided that you finish your work.','Bạn có thể đi, miễn là làm xong việc.')]},
+ {id:'time',lv:'a',name:'Thời gian',words:[
+  W('today','/təˈdeɪ/','hôm nay','What are you doing today?','Hôm nay bạn làm gì?'),
+  W('tomorrow','/təˈmɑːroʊ/','ngày mai','See you tomorrow.','Hẹn gặp bạn ngày mai.'),
+  W('yesterday','/ˈjestərdeɪ/','hôm qua','I was busy yesterday.','Hôm qua tôi bận.'),
+  W('morning','/ˈmɔːrnɪŋ/','buổi sáng','I drink coffee every morning.','Sáng nào tôi cũng uống cà phê.'),
+  W('weekend','/ˈwiːkend/','cuối tuần','What do you do at the weekend?','Cuối tuần bạn làm gì?'),
+  W('early','/ˈɜːrli/','sớm','I get up early.','Tôi dậy sớm.'),
+  W('late','/leɪt/','muộn',"Don't be late!",'Đừng đến muộn nhé!'),
+  W("o'clock",'/əˈklɑːk/','(giờ) đúng',"The class starts at eight o'clock.",'Lớp học bắt đầu lúc 8 giờ đúng.')]},
+ {id:'daily',lv:'a',name:'Sinh hoạt hằng ngày',words:[
+  W('wake up','/weɪk ʌp/','thức dậy','I wake up at six.','Tôi thức dậy lúc sáu giờ.'),
+  W('take a shower','/teɪk ə ˈʃaʊər/','tắm','I take a shower every evening.','Tôi tắm vào mỗi tối.'),
+  W('cook','/kʊk/','nấu ăn','My mother cooks dinner.','Mẹ tôi nấu bữa tối.'),
+  W('clean','/kliːn/','dọn dẹp','I clean my room on Sundays.','Tôi dọn phòng vào Chủ nhật.'),
+  W('go to bed','/ɡoʊ tə bed/','đi ngủ','I go to bed at eleven.','Tôi đi ngủ lúc 11 giờ.'),
+  W('busy','/ˈbɪzi/','bận','I am very busy today.','Hôm nay tôi rất bận.'),
+  W('free time','/friː taɪm/','thời gian rảnh','What do you do in your free time?','Bạn làm gì lúc rảnh?'),
+  W('usually','/ˈjuːʒuəli/','thường thường','I usually walk to work.','Tôi thường đi bộ đi làm.')]},
+ {id:'weather',lv:'b1',name:'Thời tiết',words:[
+  W('forecast','/ˈfɔːrkæst/','dự báo','The forecast says it will rain.','Dự báo nói trời sẽ mưa.'),
+  W('humid','/ˈhjuːmɪd/','ẩm ướt, nồm','Hanoi is very humid in spring.','Hà Nội rất nồm vào mùa xuân.'),
+  W('storm','/stɔːrm/','bão','A storm is coming.','Một cơn bão đang đến.'),
+  W('temperature','/ˈtemprətʃər/','nhiệt độ','The temperature is 35 degrees.','Nhiệt độ là 35 độ.'),
+  W('sunny','/ˈsʌni/','nắng',"It's sunny today.",'Hôm nay trời nắng.'),
+  W('freezing','/ˈfriːzɪŋ/','lạnh cóng',"It's freezing outside!",'Ngoài trời lạnh cóng!'),
+  W('season','/ˈsiːzn/','mùa','The rainy season starts in May.','Mùa mưa bắt đầu vào tháng Năm.'),
+  W('umbrella','/ʌmˈbrelə/','cái ô',"Don't forget your umbrella.",'Đừng quên mang ô.')]},
+ {id:'transport',lv:'b1',name:'Giao thông',words:[
+  W('traffic jam','/ˈtræfɪk dʒæm/','tắc đường','I was stuck in a traffic jam.','Tôi bị kẹt xe.'),
+  W('motorbike','/ˈmoʊtərbaɪk/','xe máy','Most people in Vietnam ride motorbikes.','Phần lớn người Việt đi xe máy.'),
+  W('helmet','/ˈhelmɪt/','mũ bảo hiểm','Always wear a helmet.','Luôn đội mũ bảo hiểm.'),
+  W('crossroads','/ˈkrɔːsroʊdz/','ngã tư','Turn right at the crossroads.','Rẽ phải ở ngã tư.'),
+  W('public transport','/ˈpʌblɪk ˈtrænspɔːrt/','giao thông công cộng','Public transport is cheap here.','Giao thông công cộng ở đây rẻ.'),
+  W('fare','/fer/','giá vé (xe, tàu)','How much is the bus fare?','Vé xe buýt bao nhiêu tiền?'),
+  W('delay','/dɪˈleɪ/','sự chậm trễ','The flight has a two-hour delay.','Chuyến bay bị chậm hai tiếng.'),
+  W('driving licence','/ˈdraɪvɪŋ ˈlaɪsns/','bằng lái xe','I got my driving licence last year.','Năm ngoái tôi lấy bằng lái.')]},
+ {id:'media',lv:'b2',name:'Truyền thông',words:[
+  W('advertisement','/ˌædvərˈtaɪzmənt/','quảng cáo','The advertisement targets young people.','Quảng cáo nhắm vào giới trẻ.'),
+  W('influence','/ˈɪnfluəns/','ảnh hưởng','Social media has a huge influence on teenagers.','Mạng xã hội ảnh hưởng rất lớn đến thanh thiếu niên.'),
+  W('reliable','/rɪˈlaɪəbl/','đáng tin cậy','Is this source reliable?','Nguồn này có đáng tin không?'),
+  W('misinformation','/ˌmɪsɪnfərˈmeɪʃn/','thông tin sai lệch','Misinformation spreads quickly online.','Thông tin sai lệch lan nhanh trên mạng.'),
+  W('journalist','/ˈdʒɜːrnəlɪst/','nhà báo','The journalist interviewed the minister.','Nhà báo phỏng vấn bộ trưởng.'),
+  W('broadcast','/ˈbrɔːdkæst/','phát sóng','The match was broadcast live.','Trận đấu được phát sóng trực tiếp.'),
+  W('audience','/ˈɔːdiəns/','khán giả','The film attracted a large audience.','Bộ phim thu hút đông khán giả.'),
+  W('censorship','/ˈsensərʃɪp/','sự kiểm duyệt','Some people oppose internet censorship.','Một số người phản đối kiểm duyệt internet.')]},
+ {id:'life',lv:'b2',name:'Lối sống',words:[
+  W('obesity','/oʊˈbiːsəti/','béo phì','Obesity is rising among children.','Béo phì đang tăng ở trẻ em.'),
+  W('balanced diet','/ˈbælənst ˈdaɪət/','chế độ ăn cân bằng','A balanced diet includes fruit and vegetables.','Chế độ ăn cân bằng gồm rau và trái cây.'),
+  W('sedentary','/ˈsednteri/','ít vận động','Office workers often have a sedentary lifestyle.','Dân văn phòng thường có lối sống ít vận động.'),
+  W('mental health','/ˈmentl helθ/','sức khỏe tinh thần','Mental health is as important as physical health.','Sức khỏe tinh thần quan trọng như sức khỏe thể chất.'),
+  W('prevention','/prɪˈvenʃn/','sự phòng ngừa','Prevention is better than cure.','Phòng bệnh hơn chữa bệnh.'),
+  W('life expectancy','/laɪf ɪkˈspektənsi/','tuổi thọ trung bình','Life expectancy has increased.','Tuổi thọ trung bình đã tăng.'),
+  W('nutrition','/nuˈtrɪʃn/','dinh dưỡng','Good nutrition helps children grow.','Dinh dưỡng tốt giúp trẻ phát triển.'),
+  W('workload','/ˈwɜːrkloʊd/','khối lượng công việc','My workload is too heavy.','Khối lượng công việc của tôi quá nặng.')]},
+ {id:'urban',lv:'c1',name:'Đô thị hóa',words:[
+  W('urbanisation','/ˌɜːrbənaɪˈzeɪʃn/','đô thị hóa','Rapid urbanisation puts pressure on housing.','Đô thị hóa nhanh tạo áp lực lên nhà ở.'),
+  W('infrastructure','/ˈɪnfrəstrʌktʃər/','cơ sở hạ tầng','The city needs better infrastructure.','Thành phố cần cơ sở hạ tầng tốt hơn.'),
+  W('congestion','/kənˈdʒestʃən/','ùn tắc','Congestion costs the economy billions.','Ùn tắc gây thiệt hại hàng tỷ cho nền kinh tế.'),
+  W('affordable','/əˈfɔːrdəbl/','giá phải chăng','There is a shortage of affordable housing.','Thiếu nhà ở giá phải chăng.'),
+  W('migrate','/ˈmaɪɡreɪt/','di cư','Many young people migrate to cities for work.','Nhiều người trẻ di cư lên thành phố tìm việc.'),
+  W('sprawl','/sprɔːl/','sự mở rộng tràn lan','Urban sprawl destroys farmland.','Đô thị mở rộng tràn lan phá hủy đất nông nghiệp.'),
+  W('amenities','/əˈmenətiz/','tiện ích','The area has good amenities such as parks and schools.','Khu này có nhiều tiện ích như công viên và trường học.'),
+  W('densely populated','/ˈdensli ˈpɑːpjuleɪtɪd/','đông dân','Ho Chi Minh City is densely populated.','TP. Hồ Chí Minh rất đông dân.')]},
+ {id:'edu',lv:'c1',name:'Giáo dục (IELTS)',words:[
+  W('curriculum','/kəˈrɪkjələm/','chương trình học','The curriculum should include life skills.','Chương trình học nên có kỹ năng sống.'),
+  W('tuition fees','/tuˈɪʃn fiːz/','học phí','Tuition fees have risen sharply.','Học phí tăng mạnh.'),
+  W('rote learning','/roʊt ˈlɜːrnɪŋ/','học vẹt','Rote learning discourages creativity.','Học vẹt kìm hãm sự sáng tạo.'),
+  W('critical thinking','/ˈkrɪtɪkl ˈθɪŋkɪŋ/','tư duy phản biện','Schools should develop critical thinking.','Trường học nên phát triển tư duy phản biện.'),
+  W('vocational','/voʊˈkeɪʃənl/','(thuộc) nghề','Vocational training prepares students for jobs.','Đào tạo nghề giúp học sinh sẵn sàng đi làm.'),
+  W('literacy','/ˈlɪtərəsi/','khả năng đọc viết','Digital literacy is essential today.','Kỹ năng số ngày nay rất thiết yếu.'),
+  W('academic performance','/ˌækəˈdemɪk pərˈfɔːrməns/','kết quả học tập','Sleep affects academic performance.','Giấc ngủ ảnh hưởng đến kết quả học tập.'),
+  W('lifelong learning','/ˈlaɪflɔːŋ ˈlɜːrnɪŋ/','học tập suốt đời','Lifelong learning is necessary in a changing job market.','Học tập suốt đời là cần thiết khi thị trường việc làm thay đổi.')]}
 ];
 const ALL=TOPICS.flatMap(t=>t.words);
 
@@ -407,7 +549,10 @@ const LESSONS=[
  {t:'Nguyên âm dài và ngắn',d:'Âm dài /iː/, /uː/ kéo dài hơn và căng miệng hơn âm ngắn /ɪ/, /ʊ/.',p:[['sheep','con cừu','ship','con tàu'],['leave','rời đi','live','sống'],['fool','kẻ ngốc','full','no, đầy'],['seat','chỗ ngồi','sit','ngồi']]},
  {t:'Âm /ʃ/ và /s/',d:'/ʃ/ (sh) tròn môi, lưỡi lùi về sau, giống "s" nặng trong tiếng Việt. /s/ thì lưỡi sát răng.',p:[['she','cô ấy','see','nhìn'],['ship','con tàu','sip','nhấp môi'],['shoe','giày','sue','kiện'],['wash','rửa','was','đã là']]},
  {t:'Âm /l/ và /n/',d:'Người miền Bắc hay lẫn l và n. /n/ thì hơi ra mũi, /l/ thì hơi đi hai bên lưỡi.',p:[['light','ánh sáng','night','ban đêm'],['low','thấp','no','không'],['lice','chấy','nice','đẹp'],['line','đường kẻ','nine','số chín']]},
- {t:'Trọng âm (word stress)',d:'Tiếng Anh nhấn mạnh một âm tiết (chữ in hoa). Đọc đều như tiếng Việt khiến người nghe khó hiểu. Lưu ý: máy đọc có thể không phân biệt được cặp danh từ/động từ.',p:[['PHOtograph','bức ảnh','phoTOgraphy','nhiếp ảnh'],['PREsent','món quà','preSENT','trình bày'],['REcord','bản ghi (danh từ)','reCORD','ghi âm (động từ)'],['DEsert','sa mạc','desSERT','món tráng miệng']]}
+ {t:'Trọng âm (word stress)',d:'Tiếng Anh nhấn mạnh một âm tiết (chữ in hoa). Đọc đều như tiếng Việt khiến người nghe khó hiểu. Lưu ý: máy đọc có thể không phân biệt được cặp danh từ/động từ.',p:[['PHOtograph','bức ảnh','phoTOgraphy','nhiếp ảnh'],['PREsent','món quà','preSENT','trình bày'],['REcord','bản ghi (danh từ)','reCORD','ghi âm (động từ)'],['DEsert','sa mạc','desSERT','món tráng miệng']]},
+ {t:'Đuôi -ed',d:'-ed đọc /t/ sau âm vô thanh (k, p, s, sh, ch, f), /ɪd/ sau t và d, còn lại đọc /d/. Đừng đọc "-ed" thành "ét".',p:[['worked','/t/','played','/d/'],['wanted','/ɪd/','needed','/ɪd/'],['washed','/t/','lived','/d/'],['stopped','/t/','visited','/ɪd/']]},
+ {t:'Âm /tʃ/ và /ʃ/',d:'/tʃ/ (ch) bật hơi dứt khoát, ngắn. /ʃ/ (sh) kéo dài, hơi thoát ra liên tục, không bật.',p:[['chip','khoai tây chiên','ship','con tàu'],['cheap','rẻ','sheep','con cừu'],['watch','xem','wash','rửa'],['chair','cái ghế','share','chia sẻ']]},
+ {t:'Âm /z/ cuối từ',d:'Người Việt hay đọc /z/ cuối thành /s/. Âm /z/ rung dây thanh — đặt tay lên cổ sẽ thấy rung.',p:[['rise','tăng lên','rice','gạo'],['peas','đậu Hà Lan','peace','hòa bình'],['buzz','tiếng vo ve','bus','xe buýt'],['plays','chơi (he)','place','nơi chốn']]}
 ];
 const SAY={desSERT:'dessert'};
 
@@ -422,28 +567,40 @@ const SENTS={
  {en:'I am interested in music.',vi:'Tôi thích âm nhạc.',tip:'Cảm xúc của bản thân dùng đuôi -ed (interested, bored). Đuôi -ing mô tả thứ gây ra cảm xúc (interesting).'},
  {en:'Do you like coffee?',vi:'Bạn có thích cà phê không?',tip:'Câu hỏi ở hiện tại đơn cần trợ động từ "do/does" đứng đầu.'},
  {en:'I will call you tomorrow.',vi:'Mai tôi sẽ gọi cho bạn.',tip:'Tương lai dùng "will" + động từ nguyên mẫu. Không thêm -s hay "to" sau will.'},
- {en:'She can speak English very well.',vi:'Cô ấy nói tiếng Anh rất giỏi.',tip:'Sau "can" là động từ nguyên mẫu (speak, không phải speaks). "very well" đứng cuối câu.'}],
+ {en:'She can speak English very well.',vi:'Cô ấy nói tiếng Anh rất giỏi.',tip:'Sau "can" là động từ nguyên mẫu (speak, không phải speaks). "very well" đứng cuối câu.'},
+ {en:'My brother does not like fish.',vi:'Anh trai tôi không thích cá.',tip:'Phủ định hiện tại đơn với he/she/it: does not + V nguyên mẫu (like, không phải likes).'},
+ {en:'What time do you get up?',vi:'Bạn dậy lúc mấy giờ?',tip:'Câu hỏi có từ để hỏi: Wh- + do/does + S + V.'},
+ {en:'They are playing football now.',vi:'Bây giờ họ đang đá bóng.',tip:'Việc đang diễn ra ngay lúc nói: am/is/are + V-ing (hiện tại tiếp diễn).'}],
  b1:[
  {en:'If it rains tomorrow, we will stay at home.',vi:'Nếu mai trời mưa, chúng tôi sẽ ở nhà.',tip:'Câu điều kiện loại 1: If + hiện tại đơn, will + V. Không dùng "will" ngay sau "if".'},
  {en:'I used to live in the countryside.',vi:'Tôi từng sống ở nông thôn.',tip:'"used to + V" diễn tả thói quen hoặc trạng thái trong quá khứ, nay không còn.'},
  {en:'The house was built in 1990.',vi:'Ngôi nhà được xây năm 1990.',tip:'Câu bị động: be + V3. Tiếng Việt dùng "được/bị", tiếng Anh cần "was/were" + V3.'},
  {en:'She has never been to Japan.',vi:'Cô ấy chưa bao giờ đến Nhật.',tip:'Nói về trải nghiệm đến hiện tại: dùng hiện tại hoàn thành. "been to" = đã từng đến.'},
  {en:'I was watching TV when he called.',vi:'Tôi đang xem TV thì anh ấy gọi.',tip:'Hành động đang diễn ra (quá khứ tiếp diễn) bị hành động khác xen vào (quá khứ đơn).'},
- {en:'The man who lives next door is a doctor.',vi:'Người đàn ông sống bên cạnh là bác sĩ.',tip:'Mệnh đề quan hệ "who" bổ nghĩa cho người, đứng ngay sau danh từ nó bổ nghĩa.'}],
+ {en:'The man who lives next door is a doctor.',vi:'Người đàn ông sống bên cạnh là bác sĩ.',tip:'Mệnh đề quan hệ "who" bổ nghĩa cho người, đứng ngay sau danh từ nó bổ nghĩa.'},
+ {en:'You should drink more water.',vi:'Bạn nên uống nhiều nước hơn.',tip:'Lời khuyên: should + V nguyên mẫu.'},
+ {en:'I have been learning English for two years.',vi:'Tôi học tiếng Anh được hai năm rồi (và vẫn đang học).',tip:'Hiện tại hoàn thành tiếp diễn: have/has been + V-ing, nhấn mạnh quá trình kéo dài đến hiện tại.'},
+ {en:'This is the most beautiful beach I have ever seen.',vi:'Đây là bãi biển đẹp nhất tôi từng thấy.',tip:'So sánh nhất với tính từ dài: the most + adj. Hay đi với "I have ever + V3".'}],
  b2:[
  {en:'If I had more time, I would learn the piano.',vi:'Nếu có nhiều thời gian hơn, tôi sẽ học đàn piano.',tip:'Điều kiện loại 2 (không có thật ở hiện tại): If + quá khứ đơn, would + V.'},
  {en:'I wish I had studied harder at school.',vi:'Ước gì hồi đi học tôi đã chăm chỉ hơn.',tip:'Ước về điều đã xảy ra trong quá khứ: wish + had + V3.'},
  {en:'She is used to working late at night.',vi:'Cô ấy quen với việc làm việc khuya.',tip:'"be used to + V-ing" = quen với. Khác với "used to + V" (đã từng).'},
  {en:'The report must be finished by Friday.',vi:'Báo cáo phải được hoàn thành trước thứ Sáu.',tip:'Bị động với động từ khuyết thiếu: must/can/should + be + V3.'},
  {en:'Not only is it cheap, but it is also healthy.',vi:'Nó không chỉ rẻ mà còn tốt cho sức khỏe.',tip:'Đảo ngữ "Not only + trợ động từ + S, but … also". Hay dùng trong IELTS Writing.'},
- {en:'He suggested that we take a taxi.',vi:'Anh ấy đề nghị chúng tôi đi taxi.',tip:'suggest that + S + V nguyên mẫu. Không nói "suggest us to take".'}],
+ {en:'He suggested that we take a taxi.',vi:'Anh ấy đề nghị chúng tôi đi taxi.',tip:'suggest that + S + V nguyên mẫu. Không nói "suggest us to take".'},
+ {en:'By the time we arrived, the film had started.',vi:'Khi chúng tôi đến thì phim đã bắt đầu rồi.',tip:'Quá khứ hoàn thành (had + V3) cho hành động xảy ra trước một hành động khác trong quá khứ.'},
+ {en:'The more you practise, the more fluent you become.',vi:'Càng luyện tập nhiều, bạn càng nói trôi chảy.',tip:'So sánh kép: The + so sánh hơn + S + V, the + so sánh hơn + S + V.'},
+ {en:'She asked me where I lived.',vi:'Cô ấy hỏi tôi sống ở đâu.',tip:'Câu gián tiếp: không đảo trật tự như câu hỏi, và lùi thì (live → lived).'}],
  c1:[
  {en:'Had I known about the problem, I would have helped.',vi:'Nếu biết về vấn đề đó, tôi đã giúp rồi.',tip:'Đảo ngữ điều kiện loại 3: Had + S + V3, would have + V3 (bỏ "if").'},
  {en:'It is widely believed that education reduces crime.',vi:'Nhiều người tin rằng giáo dục làm giảm tội phạm.',tip:'Bị động khách quan "It is believed/thought that…" giúp bài viết mang tính học thuật hơn.'},
  {en:'Rarely do we see such rapid economic growth.',vi:'Hiếm khi chúng ta thấy tăng trưởng kinh tế nhanh như vậy.',tip:'Đảo ngữ với trạng từ phủ định (Rarely, Seldom, Never): trạng từ + trợ động từ + S + V.'},
  {en:'The number of tourists rose significantly between 2010 and 2020.',vi:'Số lượng du khách tăng đáng kể từ 2010 đến 2020.',tip:'Mẫu câu Task 1: The number of + danh từ số nhiều + động từ + trạng từ + khoảng thời gian.'},
  {en:'Despite having limited resources, the school achieved excellent results.',vi:'Mặc dù nguồn lực hạn chế, ngôi trường đạt kết quả xuất sắc.',tip:'Despite/In spite of + V-ing hoặc danh từ. Không dùng "despite" + mệnh đề.'},
- {en:'The government should invest more in public transport.',vi:'Chính phủ nên đầu tư nhiều hơn vào giao thông công cộng.',tip:'Câu đưa giải pháp trong Task 2: S + should + V. Nâng cấp: "It is imperative that the government invest…".'}]
+ {en:'The government should invest more in public transport.',vi:'Chính phủ nên đầu tư nhiều hơn vào giao thông công cộng.',tip:'Câu đưa giải pháp trong Task 2: S + should + V. Nâng cấp: "It is imperative that the government invest…".'},
+ {en:'Were the government to raise taxes, consumers would spend less.',vi:'Nếu chính phủ tăng thuế, người tiêu dùng sẽ chi tiêu ít hơn.',tip:'Đảo ngữ điều kiện loại 2 trang trọng: Were + S + to V, S + would + V.'},
+ {en:'It is not until we lose our health that we realise its value.',vi:'Phải đến khi mất sức khỏe, ta mới nhận ra giá trị của nó.',tip:'Cấu trúc nhấn mạnh "It is not until … that …" = mãi đến khi … mới …'},
+ {en:'What concerns me most is the rising cost of living.',vi:'Điều khiến tôi lo nhất là chi phí sinh hoạt tăng cao.',tip:'Câu chẻ với "What": What + mệnh đề + is + ý chính. Giúp nhấn mạnh trong Speaking và Writing.'}]
 };
 
 /* ===== IELTS content ===== */
@@ -472,7 +629,19 @@ const READ=[
   {s:'Workers in the trials said they slept better.',a:0,e:'Đoạn 2: "Many workers in the trials reported sleeping better".'},
   {s:'The four-day week has become law in the UK.',a:2,e:'Bài không nhắc gì đến luật.'},
   {s:'Some people believe a shorter week could increase stress.',a:0,e:'Đoạn 3: "which could increase stress rather than reduce it".'},
-  {s:'Why might hospitals find a four-day week difficult?',o:['Their staff do not want it.','They need staff available all week.','They cannot afford higher salaries.','The trials did not include them.'],a:1,e:'Đoạn 3: "need staff to be available throughout the week".'}]}
+  {s:'Why might hospitals find a four-day week difficult?',o:['Their staff do not want it.','They need staff available all week.','They cannot afford higher salaries.','The trials did not include them.'],a:1,e:'Đoạn 3: "need staff to be available throughout the week".'}]},
+ {t:'Why sleep matters for learning',p:[
+  "For many students, sleep is the first thing to be sacrificed when exams approach. Yet a growing body of research suggests that this is a mistake. During sleep, the brain does not simply rest; it actively processes information gathered during the day, strengthening some memories and discarding others.",
+  "Scientists believe that different stages of sleep play different roles. Deep sleep, which occurs mainly in the first half of the night, appears to be important for remembering facts, while the lighter stage known as REM sleep is linked to creativity and problem-solving. This may explain why people sometimes wake up with a solution to a problem that seemed impossible the evening before.",
+  "The practical advice for learners is clear. Studying for a short period before bed and then getting a full night's sleep is likely to be more effective than staying up late. Short naps during the day may also help, although experts warn that napping for too long can make it harder to fall asleep at night."],
+  q:[
+  {s:'The brain is inactive during sleep.',a:1,e:'Đoạn 1: "the brain does not simply rest; it actively processes information" — bài nói ngược lại.'},
+  {s:'Deep sleep mostly happens in the first half of the night.',a:0,e:'Đoạn 2: "Deep sleep, which occurs mainly in the first half of the night".'},
+  {s:'REM sleep is connected with creativity.',a:0,e:'Đoạn 2: "REM sleep is linked to creativity and problem-solving".'},
+  {s:'Most students sleep less than six hours before exams.',a:2,e:'Bài không đưa ra con số giờ ngủ nào của sinh viên.'},
+  {s:'Staying up late to study is the most effective method.',a:1,e:'Đoạn 3: ngủ đủ giấc "is likely to be more effective than staying up late".'},
+  {s:'Long naps can make it difficult to sleep at night.',a:0,e:'Đoạn 3: "napping for too long can make it harder to fall asleep at night".'},
+  {s:'What does the writer recommend?',o:['Studying briefly before bed and then sleeping well.','Studying all night before an exam.','Avoiding all naps during the day.','Sleeping only during the day.'],a:0,e:'Đoạn 3: "Studying for a short period before bed and then getting a full night’s sleep".'}]}
 ];
 const LISTEN=[
  {t:'Đặt phòng khách sạn',lines:[
@@ -499,7 +668,20 @@ const LISTEN=[
   [0,'Yes, beginner classes are on Tuesday evenings.'],
   [1,'And what do I need to bring to register?'],
   [0,'Just your student card and a photo.']],
-  f:[['Monthly fee (student)','£',['25','twenty-five','twenty five']],['Opening time','am',['6.30','6:30','630','six thirty','half past six']],['Closing time','pm',['10','10.00','10:00','ten']],['Swimming lessons','evenings',['tuesday','tuesdays']],['Bring: student card and a','',['photo','photograph','picture']]]}
+  f:[['Monthly fee (student)','£',['25','twenty-five','twenty five']],['Opening time','am',['6.30','6:30','630','six thirty','half past six']],['Closing time','pm',['10','10.00','10:00','ten']],['Swimming lessons','evenings',['tuesday','tuesdays']],['Bring: student card and a','',['photo','photograph','picture']]]},
+ {t:'Tour xe buýt tham quan thành phố',lines:[
+  [0,'Welcome to Green City Tours. How can I help?'],
+  [1,"Hi, I'd like some information about the bus tour."],
+  [0,'Certainly. The tour lasts two hours and starts from the main square.'],
+  [1,'How often do the buses leave?'],
+  [0,"Every forty-five minutes, starting at nine o'clock."],
+  [1,'And how much is a ticket?'],
+  [0,'Adults pay eighteen pounds, and children under twelve go free.'],
+  [1,'Is there a guide on the bus?'],
+  [0,'Yes, and you can also listen to the commentary in six languages, including Japanese.'],
+  [1,'Do I need to book in advance?'],
+  [0,"Not usually, but in August it's a good idea to book online."]],
+  f:[['Tour length','hours',['2','two']],['Starting point: the main','',['square']],['Buses leave every','minutes',['45','forty-five','forty five']],['Adult ticket','£',['18','eighteen']],['Children under 12','',['free','go free']],['Number of languages','',['6','six']],['Book online in','',['august']]]}
 ];
 const CHART={years:[2000,2005,2010,2015,2020],s:[['Country A',[20,38,60,78,90],'var(--red)'],['Country B',[45,55,63,70,74],'var(--ink)'],['Country C',[5,10,22,45,68],'#d99a00']]};
 const WRITE=[
@@ -512,7 +694,12 @@ const WRITE=[
   prompt:'Some people believe that university education should be free for all students. Others think that students should pay for their own studies. Discuss both views and give your own opinion.',
   outline:['Mở bài: paraphrase đề + nêu rõ quan điểm của bạn.','Thân bài 1: lý do nên để sinh viên trả phí (ngân sách, lợi ích cá nhân).','Thân bài 2: lý do nên miễn phí (công bằng cơ hội, lợi ích cho xã hội).','Đoạn ý kiến: bạn đồng ý bên nào và giải pháp dung hòa.','Kết luận: nhắc lại quan điểm bằng câu khác.'],
   model:["Whether higher education should be funded by the state or by students themselves is a controversial issue. While there are valid arguments on both sides, I believe that university should be free, or at least heavily subsidised, for those who cannot afford it.","On the one hand, there are reasons why students should contribute to the cost of their degrees. Firstly, providing free tuition for everyone places a heavy burden on public finances, and this money could otherwise be spent on healthcare or primary education. Secondly, a university degree often leads to a higher salary, so it seems reasonable that the individual who benefits should pay. Some also argue that students who pay fees are more likely to take their studies seriously.","On the other hand, free university education promotes equality of opportunity. If tuition fees are high, talented young people from poor families, particularly those in rural areas, may be unable to continue their studies, regardless of their ability. Furthermore, society as a whole benefits from a well-educated workforce. Doctors, engineers and teachers trained at public expense contribute to economic growth and pay taxes throughout their careers, which arguably repays the initial investment.","In my opinion, the second view is more convincing. Although fully free education may be too expensive for some countries, governments should ensure that no capable student is prevented from studying for financial reasons. Scholarships and low-interest loans could be an effective compromise.","In conclusion, while making students pay has some economic advantages, I believe that access to higher education should depend on ability rather than wealth."],
-  phrases:['While there are valid arguments on both sides, …','places a heavy burden on public finances','it seems reasonable that…','promotes equality of opportunity','regardless of their ability','arguably','an effective compromise','depend on ability rather than wealth']}
+  phrases:['While there are valid arguments on both sides, …','places a heavy burden on public finances','it seems reasonable that…','promotes equality of opportunity','regardless of their ability','arguably','an effective compromise','depend on ability rather than wealth']},
+ {t:'Task 2 · Advantages & disadvantages',min:250,time:40,
+  prompt:'In many countries, more and more people are working from home. Do the advantages of this trend outweigh the disadvantages?',
+  outline:['Mở bài: paraphrase đề + trả lời thẳng câu hỏi (lợi ích lớn hơn).','Thân bài 1: bất lợi (cô lập, ranh giới công việc – đời sống, khó quản lý).','Thân bài 2: lợi ích (không phải đi lại, linh hoạt, lợi ích cho xã hội).','Đoạn phụ: bất lợi có thể giảm bằng mô hình kết hợp (hybrid).','Kết luận: nhắc lại quan điểm.'],
+  model:["Thanks to advances in technology, working from home has become increasingly common in many parts of the world. Although this trend has some drawbacks, I believe that its benefits are more significant.","There are certainly disadvantages to remote work. The most obvious is social isolation: employees who rarely meet their colleagues may feel lonely and less connected to their company. In addition, the boundary between work and personal life can become blurred, so some people end up working longer hours than they would in an office. For managers, it can also be harder to supervise staff and build a strong team culture.","However, these problems are outweighed by the advantages. Firstly, working from home eliminates the daily commute, which in large cities such as Hanoi or Bangkok can take a considerable amount of time. This time can be spent with family, exercising or resting, which improves workers' wellbeing. Secondly, remote work gives employees greater flexibility to organise their day, which many people value highly. Finally, there are wider benefits for society, since fewer cars on the road mean less traffic congestion and lower emissions.","Furthermore, most of the disadvantages can be reduced with sensible policies. For example, companies can adopt a hybrid model, where staff come to the office two or three days a week to maintain relationships.","In conclusion, while working from home can cause isolation and make supervision more difficult, I believe the time saved, the greater flexibility and the environmental benefits make it a positive development overall."],
+  phrases:['Although this trend has some drawbacks, …','The most obvious is…','the boundary between work and personal life can become blurred','these problems are outweighed by the advantages','eliminates the daily commute','adopt a hybrid model','a positive development overall']}
 ];
 const SPEAK={
  1:{tip:'Part 1 (4–5 phút): trả lời 2–3 câu, có lý do hoặc ví dụ. Đừng chỉ nói "Yes" hay "No".',q:[
@@ -521,15 +708,20 @@ const SPEAK={
   ['What do you like to do in your free time?',"Honestly, I'm a bit of a homebody, so I usually read novels or watch documentaries. At weekends, though, I try to go jogging by the river to clear my head."],
   ['Do you like cooking?',"Yes, I do, although I'm not a great cook. I mostly make simple Vietnamese dishes, like fried rice or a quick noodle soup, because they're cheap and don't take long."],
   ['How often do you use your phone?',"Probably far too often! I use it for almost everything, from messaging and banking to studying English, so it's rarely out of my hand."],
-  ['Do you prefer mornings or evenings?',"Definitely evenings. I find it hard to concentrate early in the morning, whereas at night it's quiet, so I can focus on my work."]]},
+  ['Do you prefer mornings or evenings?',"Definitely evenings. I find it hard to concentrate early in the morning, whereas at night it's quiet, so I can focus on my work."],
+  ['What kind of weather do you like?',"I prefer cool, dry weather, like autumn in Hanoi. Summers in Vietnam can be extremely hot and humid, which makes me feel tired, so I always look forward to the cooler months."],
+  ['Do you enjoy reading?',"Yes, quite a lot. These days I mostly read on my phone, usually articles about technology or self-improvement, but I still try to finish at least one paper book a month because it helps me switch off."]]},
  2:{tip:'Part 2: có 1 phút chuẩn bị — ghi từ khóa cho từng gạch đầu dòng, rồi nói liên tục 2 phút. Đi theo đúng thứ tự gợi ý.',q:[
   ['Describe a place you visited that you really enjoyed.',"I'd like to talk about Hoi An, an ancient town in central Vietnam that I visited with my family about two years ago. We went there in the summer, just after I'd finished my exams, so I was in a very relaxed mood. During the day, we wandered around the old town, which is full of yellow-painted houses and small shops selling silk and lanterns. We also hired bicycles and rode out to the rice fields, which was a lovely change from the busy streets. In the evening, the whole town is lit up by hundreds of colourful lanterns, and we took a small boat along the river. The main reason I enjoyed it so much is that it felt like stepping back in time. Everything moved at a slower pace, and it gave me a chance to spend quality time with my family, which we rarely do at home.",['where it was','when you went there','what you did there','and explain why you enjoyed it']],
-  ['Describe a skill you would like to learn.',"A skill I've wanted to learn for a long time is public speaking. At the moment, I get really nervous whenever I have to give a presentation, and my voice tends to shake. I think the best way to learn would be to join a club where members practise giving short speeches every week and get feedback from each other. I'd also watch talks online to see how experienced speakers use pauses and body language. The main reason I want to improve is my career. In almost any job, you need to present ideas clearly and persuade other people, so being a confident speaker would definitely open more doors for me. On a personal level, I think it would also make me feel more comfortable expressing my opinions in everyday conversations.",['what the skill is','how you would learn it','why you want to learn it','and explain how it would help you']]]},
+  ['Describe a skill you would like to learn.',"A skill I've wanted to learn for a long time is public speaking. At the moment, I get really nervous whenever I have to give a presentation, and my voice tends to shake. I think the best way to learn would be to join a club where members practise giving short speeches every week and get feedback from each other. I'd also watch talks online to see how experienced speakers use pauses and body language. The main reason I want to improve is my career. In almost any job, you need to present ideas clearly and persuade other people, so being a confident speaker would definitely open more doors for me. On a personal level, I think it would also make me feel more comfortable expressing my opinions in everyday conversations.",['what the skill is','how you would learn it','why you want to learn it','and explain how it would help you']],
+  ['Describe a person who has influenced you.',"The person I'd like to talk about is my high school English teacher, Ms Lan. I was in her class for three years, from the age of fifteen to eighteen. Before I met her, I found English boring because lessons were mostly about memorising grammar rules. Ms Lan, however, made us speak from the very first lesson. She brought in songs and short films, and even organised a small debate club after school. What I admired most was her patience. Whenever someone made a mistake, she never made them feel embarrassed; instead, she would smile and ask them to try again. She influenced me in two ways. First, she made me genuinely enjoy learning languages, which is the reason I'm preparing for IELTS now. Second, she showed me that a good teacher is someone who builds confidence, and I try to do the same when I help my younger cousins with their homework.",['who this person is','how you know them','what they did','and explain how they influenced you']]]},
  3:{tip:'Part 3: trả lời dài hơn — nêu ý kiến, giải thích, đưa ví dụ. Dùng "It depends…", "On the one hand…", "In my view…".',q:[
   ['Why do people enjoy visiting historical places?',"I think the main reason is curiosity. Visiting a historical site lets people experience the past in a way that books can't. For example, walking through the Imperial City in Hue gives you a real sense of how the emperors lived. Also, many people feel it's a way to connect with their national identity."],
   ['Does tourism have negative effects on local communities?',"It certainly can. While tourism brings jobs and income, it can also push up the cost of living, so local people may struggle to afford housing. On top of that, popular sites can become overcrowded, which damages the environment. So I think governments need to manage tourism carefully."],
   ['Is it better to learn skills at school or by yourself?',"It depends on the skill. Academic subjects like maths are probably better learnt at school, where there's a clear structure and a teacher to explain difficult ideas. However, practical skills, such as cooking or coding, can be learnt very effectively online nowadays, because there are so many free resources."],
-  ['Will technology replace teachers in the future?',"I doubt it will replace them entirely. Technology is excellent for delivering information, but teachers do much more than that: they motivate students and notice when someone is struggling. In my view, the most likely future is a combination, where teachers use technology as a tool rather than being replaced by it."]]}
+  ['Will technology replace teachers in the future?',"I doubt it will replace them entirely. Technology is excellent for delivering information, but teachers do much more than that: they motivate students and notice when someone is struggling. In my view, the most likely future is a combination, where teachers use technology as a tool rather than being replaced by it."],
+  ['Should children start learning a foreign language at primary school?',"I think so. Young children tend to pick up pronunciation much more naturally than adults, and starting early means they are less afraid of making mistakes. That said, the lessons need to be fun and practical, otherwise children may lose interest."],
+  ['Why do some people prefer living in cities rather than in the countryside?',"Mainly because of opportunities. Cities offer more jobs, better universities and a wider range of services, such as hospitals and entertainment. On the other hand, the cost of living is much higher, so some people move back to the countryside once they have saved enough money."]]}
 };
 
 /* ===== state ===== */
@@ -573,7 +765,7 @@ const renderCard=()=>{
   <div class="w">${esc(w.en)}</div><div class="ipa">${esc(w.ipa)}</div>
   <button class="say" id="say" aria-label="Nghe phát âm">${SPK}</button>
   ${S.flip?`<div class="vi">${esc(w.vi)}</div><div class="ex">${esc(w.ex)} <button class="say" style="width:36px;height:36px;margin:0;vertical-align:middle" id="sayEx" aria-label="Nghe câu ví dụ">${SPK}</button></div><div class="exv">${esc(w.exv)}</div>`:''}
-  <span class="hint">${S.flip?'Bạn đã nhớ từ này chưa?':'Chạm vào thẻ để xem nghĩa'}</span>`;
+  <span class="hint">${S.flip?'Bạn đã nhớ từ này chưa?':'Chạm để xem nghĩa'}<span class="swipe"> · vuốt → đã nhớ, ← chưa nhớ</span></span>`;
  const k=t.words.filter(x=>S.known[x.en]).length;
  $('tTitle').textContent=t.name;
  $('tProg').textContent=`Đã nhớ ${k} trên ${t.words.length} từ`;
@@ -633,8 +825,8 @@ const pick=(arr,cur,key)=>`<div class="chips">${arr.map((x,i)=>`<button class="c
 const renderRead=()=>{
  const P=READ[S.r%READ.length];
  $('iBody').innerHTML=pick(READ.map(x=>'Bài '+(READ.indexOf(x)+1)+': '+x.t),S.r%READ.length,'r')+`<div class="grid eq">
- <article class="card passage"><h3>${esc(P.t)}</h3>${P.p.map(x=>`<p>${esc(x)}</p>`).join('')}</article>
- <div class="card"><h3>Câu 1–6: TRUE / FALSE / NOT GIVEN · Câu 7: chọn đáp án</h3>
+ <article class="card passage" id="rP"><h3>${esc(P.t)}</h3><button class="btn jump" data-act="jq">Đến câu hỏi ↓</button>${P.p.map(x=>`<p>${esc(x)}</p>`).join('')}</article>
+ <div class="card" id="rQ"><button class="btn jump" data-act="jp">↑ Xem lại bài đọc</button><h3>Câu 1–6: TRUE / FALSE / NOT GIVEN · Câu 7: chọn đáp án</h3>
  <p class="note">TRUE = khớp với bài. FALSE = bài nói ngược lại. NOT GIVEN = bài không nhắc tới.</p>
  ${P.q.map((q,k)=>{const o=q.o||TFNG;return `<div class="qq"><p>${k+1}. ${esc(q.s)}</p><div class="tf">${o.map((x,i)=>{let c='';if(R.done){if(i===q.a)c='good';else if(R.ans[k]===i)c='wrong'}return `<button data-act="ra" data-q="${k}" data-v="${i}" class="${c}" aria-pressed="${R.ans[k]===i}">${q.o?String.fromCharCode(65+i)+'. ':''}${esc(x)}</button>`}).join('')}</div>${R.done?`<div class="ex">${R.ans[k]===q.a?'✓ ':'✗ '}${esc(q.e)}</div>`:''}</div>`}).join('')}
  <div class="fb ${R.done?'good':''}" id="rFb">${R.done?`Bạn đúng ${P.q.filter((q,k)=>R.ans[k]===q.a).length} / ${P.q.length} câu.`:''}</div>
@@ -702,8 +894,14 @@ const renderSpeak=()=>{
 const renderIelts=()=>{renderISub();chartRO.disconnect();({read:renderRead,listen:renderListen,write:renderWrite,speak:renderSpeak})[S.isub]?.()};
 const tick=(clock,onEnd)=>{stopTimer();T.id=setInterval(()=>{T.left--;const c=$(clock);if(c)c.textContent=mmss(Math.max(T.left,0));if(T.left<=0){stopTimer();onEnd()}},1000)};
 
+/* daily plan */
+const PLAN=[['vocab','Học 10 thẻ từ vựng','Tab Từ vựng'],['quiz','Làm 10 câu kiểm tra','Tab Kiểm tra'],['pron','Luyện 1 bài phát âm','Tab Phát âm — đọc to theo từng cặp từ'],['build','Ghép đúng 3 câu','Tab Ghép câu']];
+const renderPlan=()=>{if(!S.plan||S.plan.date!==today())S.plan={date:today(),done:[],xp:false};
+ $('plan').innerHTML=PLAN.map(([id,t,h])=>`<label><input type="checkbox" data-p="${id}" ${S.plan.done.includes(id)?'checked':''}><span>${t}<small>${h}</small></span></label>`).join('');
+ $('planBar').style.width=(S.plan.done.length/PLAN.length*100)+'%'};
+
 /* tabs */
-const show=t=>{S.tab=t;save();hush();for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const id of ['vocab','quiz','pron','build','ielts'])$(id).hidden=id!==t;$('lvl').hidden=!['vocab','quiz','build'].includes(t);if(t==='quiz'&&!Q)newQ();if(t==='ielts')renderIelts()};
+const show=t=>{S.tab=t;save();hush();for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const id of ['vocab','quiz','pron','build','ielts','tips'])$(id).hidden=id!==t;$('lvl').hidden=!['vocab','quiz','build'].includes(t);if(t==='quiz'&&!Q)newQ();if(t==='ielts')renderIelts();if(t==='tips')renderPlan()};
 const setLevel=lv=>{S.level=lv;S.topic=lvTopics()[0].id;S.i=0;S.flip=false;S.bi=0;save();renderLevels();renderCard();newQ();qr={ok:0,n:0};$('qScore').textContent='Chưa trả lời câu nào.';$('qBar').style.width='0';newB();$('bFb').textContent=''};
 
 const start=d=>{
@@ -715,7 +913,12 @@ const start=d=>{
  document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
  $('lvl').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b)setLevel(b.dataset.lv)});
  $('topics').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.topic=b.dataset.id;S.i=0;S.flip=false;save();renderCard()});
- $('flash').addEventListener('click',e=>{const w=curW();if(e.target.closest('#say'))return speak(w.en);if(e.target.closest('#sayEx'))return speak(w.ex);S.flip=!S.flip;if(S.flip)speak(w.en);renderCard()});
+ let sx=null,swiped=false;const fl=$('flash');
+ fl.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')sx=e.clientX});
+ fl.addEventListener('pointermove',e=>{if(sx==null)return;const dx=e.clientX-sx;if(Math.abs(dx)>10)fl.style.transform=`translateX(${dx}px) rotate(${dx/30}deg)`});
+ fl.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;fl.style.transform='';if(Math.abs(dx)>70){swiped=true;setTimeout(()=>swiped=false,400);(dx>0?$('got'):$('again')).click()}});
+ fl.addEventListener('pointercancel',()=>{sx=null;fl.style.transform=''});
+ $('flash').addEventListener('click',e=>{if(swiped){swiped=false;return}const w=curW();if(e.target.closest('#say'))return speak(w.en);if(e.target.closest('#sayEx'))return speak(w.ex);S.flip=!S.flip;if(S.flip)speak(w.en);renderCard()});
  $('flash').addEventListener('keydown',e=>{if(e.target!==$('flash'))return;if(e.key===' '||e.key==='Enter'){e.preventDefault();S.flip=!S.flip;renderCard()}});
  $('got').addEventListener('click',()=>{const w=curW();if(!S.known[w.en])addXp(5);S.known[w.en]=true;save();stats();nextCard()});
  $('again').addEventListener('click',()=>{S.known[curW().en]=false;save();stats();nextCard()});
@@ -731,6 +934,7 @@ const start=d=>{
   answer(p===Q.w);
  });
  $('qBox').addEventListener('submit',e=>{e.preventDefault();if(Q.done){newQ();$('qIn')?.focus();return}const v=$('qIn').value.trim().toLowerCase().replace(/\s+/g,' ');answer(v===Q.w.en.toLowerCase())});
+ $('plan').addEventListener('change',e=>{const id=e.target.dataset.p;if(!id)return;renderPlan();const d=S.plan.done;if(e.target.checked){if(!d.includes(id))d.push(id)}else S.plan.done=d.filter(x=>x!==id);if(S.plan.done.length===PLAN.length&&!S.plan.xp){S.plan.xp=true;addXp(20)}save();renderPlan()});
  $('lessons').addEventListener('click',e=>{const b=e.target.closest('.pw');if(b)speak(b.dataset.w)});
  $('bank').addEventListener('click',e=>{const b=e.target.closest('.tok');if(!b||B.done)return;B.pick.push(B.bank.splice(+b.dataset.k,1)[0]);renderB()});
  $('slots').addEventListener('click',e=>{const b=e.target.closest('.tok');if(!b||B.done)return;B.bank.push(B.pick.splice(+b.dataset.k,1)[0]);renderB()});
@@ -749,6 +953,8 @@ const start=d=>{
   const a=e.target.closest('[data-act]');if(!a)return;const v=+a.dataset.v,act=a.dataset.act;
   if(act==='r'){S.r=v;R={ans:{},done:false};save();renderRead()}
   if(act==='ra'&&!R.done){R.ans[+a.dataset.q]=v;renderRead()}
+  if(act==='jq')$('rQ').scrollIntoView();
+  if(act==='jp')$('rP').scrollIntoView();
   if(act==='rreset'){R={ans:{},done:false};renderRead()}
   if(act==='rcheck'&&!R.done){const P=READ[S.r%READ.length];if(Object.keys(R.ans).length<P.q.length){$('rFb').className='fb bad';$('rFb').textContent='Hãy trả lời hết các câu trước khi chấm.';return}R.done=true;const n=P.q.filter((q,k)=>R.ans[k]===q.a).length;addXp(n*5);renderRead()}
   if(act==='l'){S.l=v;LS={done:false};hush();save();renderListen()}
