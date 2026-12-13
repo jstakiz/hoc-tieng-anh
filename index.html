@@ -205,6 +205,36 @@ input.gap{margin:0}
 @media(max-width:600px){.rmf{grid-template-columns:minmax(0,1fr)}}
 .rmr{font-size:clamp(20px,3.4vw,28px);margin:18px 0 0;line-height:1.3}
 .rmr b{color:light-dark(#c8102e,#ff8a9a)}
+.rmhero{display:grid;gap:10px;margin-bottom:14px;border-color:var(--red)}
+.rmhero .k{font-size:14px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin:0}
+.rmhero h2{margin:0;font-size:clamp(22px,4vw,30px)}
+.rmhero .eta{margin:0;font-size:17px}.rmhero .eta b{color:light-dark(#c8102e,#ff8a9a)}
+.rmhero .next{background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:10px 14px;font-size:15px}
+.rmhero .btns{display:flex;gap:10px;flex-wrap:wrap}
+.rmset{margin-bottom:8px}.rmset summary,.lib summary{cursor:pointer;font-weight:700;min-height:28px;list-style-position:inside}
+.rmset[open] summary{margin-bottom:12px}
+.today .thead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px}.today .thead span{color:var(--mute);font-size:15px}
+.plan label .go{margin-left:auto;flex:none;min-height:36px;padding:4px 12px;font-size:14px}
+.path{list-style:none;margin:0;padding:0;display:grid;gap:0;position:relative}
+.path>li{position:relative;padding-left:44px;padding-bottom:14px}
+.path>li::before{content:"";position:absolute;left:15px;top:34px;bottom:0;width:3px;background:var(--line)}
+.path>li:last-child::before{display:none}
+.path .dot{position:absolute;left:0;top:6px;width:33px;height:33px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--line);color:var(--ink)}
+.path .done .dot{background:var(--ok);color:#fff}.path .cur .dot{background:var(--red);color:#fff;box-shadow:0 0 0 5px light-dark(#fbd5da,#4a1820)}
+.path details{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px}
+.path .cur details{border-color:var(--red)}.path .out details{opacity:.6}
+.path summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.path summary::-webkit-details-marker{display:none}
+.path summary h3{margin:0;font-size:18px}.path summary small{grid-column:1;color:var(--mute);font-size:14px}
+.path .st{grid-row:1/3;grid-column:2;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.path .cur .st{background:var(--yel);color:#1b1214;border-color:var(--yel)}.path .done .st{color:var(--ok)}
+.path .mini{grid-column:1/3;height:6px;background:var(--line);border-radius:3px;overflow:hidden}.path .mini i{display:block;height:100%;background:var(--ok)}
+.path .body{display:grid;gap:10px;margin-top:12px}.path .body p{margin:0}
+.path .body ul{margin:0;padding-left:20px;font-size:15px}
+.path .ms{display:grid;gap:6px}
+.path .ms label{display:flex;gap:10px;align-items:flex-start;font-size:15px;cursor:pointer;min-height:32px}
+.path .ms input{width:20px;height:20px;accent-color:var(--ok);flex:none;margin-top:2px}
+.lib{display:grid;gap:12px}.lib details.card,.rmset{padding:14px clamp(16px,3vw,24px);box-shadow:0 4px 0 var(--line);border-radius:18px}.lib details[open] summary{margin-bottom:12px}
 .stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
 .stage{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:8px}
 .stage.on{border-color:var(--red)}
@@ -347,35 +377,32 @@ footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
 </section>
 
 <section id="tips" hidden>
-  <div class="card rm"><h2>Lộ trình học của bạn</h2>
+  <div class="card rmhero" id="rmHero"></div>
+  <details class="card rmset" id="rmSet"><summary>Thiết lập lộ trình: trình độ, mục tiêu, thời gian mỗi ngày</summary>
     <div class="rmf">
       <label for="rmFrom">Trình độ hiện tại<select id="rmFrom"></select></label>
       <label for="rmTo">Mục tiêu<select id="rmTo"></select></label>
       <label for="rmMin">Thời gian mỗi ngày<select id="rmMin"></select></label>
     </div>
-    <p class="rmr" id="rmRes"></p>
     <p class="note">Ước tính theo số giờ học có hướng dẫn của Cambridge English; quy đổi IELTS theo bảng CEFR của IELTS (B1 ≈ 4.0–5.0, B2 ≈ 5.5–6.5, C1 ≈ 7.0–8.0). Tiến độ thực tế khác nhau tùy người.</p>
-  </div>
-  <div class="stages" id="stages"></div>
-  <h2 class="sec">Lịch học mẫu mỗi tuần</h2>
-  <div class="week"><div><b>Thứ 2</b>Từ vựng mới + Kiểm tra</div><div><b>Thứ 3</b>Ghép câu + Phát âm</div><div><b>Thứ 4</b>Đọc: IELTS Reading hoặc truyện ngắn</div><div><b>Thứ 5</b>Nghe + Shadowing</div><div><b>Thứ 6</b>Viết: IELTS Writing hoặc nhật ký</div><div><b>Thứ 7</b>Nói: ghi âm và nghe lại</div><div><b>Chủ nhật</b>Ôn từ "Chưa nhớ", nghỉ ngơi</div></div>
-  <p class="note">Bậc A1–B1: thay bài IELTS bằng truyện ngắn và nhật ký 3 câu. Từ B2: dùng tab IELTS.</p>
+  </details>
   <h2 class="sec">Hôm nay</h2>
-  <div class="grid">
-    <div class="card"><h2>Kế hoạch 20 phút hôm nay</h2><p class="lead">Học đều mỗi ngày quan trọng hơn học nhiều một lúc. Đánh dấu khi làm xong — hoàn thành cả 4 việc được +20 XP. Danh sách tự làm mới mỗi ngày.</p><div class="plan" id="plan"></div><div class="bar"><i id="planBar" style="width:0"></i></div></div>
-    <aside class="card side"><h2>Mất bao lâu để lên một bậc?</h2><p>Số giờ học có hướng dẫn, tính từ lúc bắt đầu (khoảng):</p><div class="hrs"><div><b>A2</b><i style="width:25%"></i><span>180–200 giờ</span></div><div><b>B1</b><i style="width:50%"></i><span>350–400 giờ</span></div><div><b>B2</b><i style="width:75%"></i><span>500–600 giờ</span></div><div><b>C1</b><i style="width:100%"></i><span>700–800 giờ</span></div></div><p class="note">Nguồn: Cambridge English, "Guided learning hours" (support.cambridgeenglish.org). Thời gian thực tế khác nhau tùy người và lượng tự học thêm.</p></aside>
+  <div class="card today"><div class="thead"><b id="planTitle">Kế hoạch hôm nay</b><span id="planCount"></span></div><div class="bar"><i id="planBar" style="width:0"></i></div><div class="plan" id="plan"></div><p class="note" style="margin:0">Làm xong cả 4 việc được +20 XP. Danh sách tự làm mới mỗi ngày và thay đổi theo chặng bạn đang học.</p></div>
+  <h2 class="sec">Các chặng</h2>
+  <ol class="path" id="stages"></ol>
+  <h2 class="sec">Thư viện mẹo</h2>
+  <div class="lib">
+    <details class="card"><summary>Lịch học mẫu mỗi tuần</summary><div class="week"><div><b>Thứ 2</b>Từ vựng mới + Kiểm tra</div><div><b>Thứ 3</b>Ghép câu + Phát âm</div><div><b>Thứ 4</b>Đọc: IELTS Reading hoặc truyện ngắn</div><div><b>Thứ 5</b>Nghe + Shadowing</div><div><b>Thứ 6</b>Viết: IELTS Writing hoặc nhật ký</div><div><b>Thứ 7</b>Nói: ghi âm và nghe lại</div><div><b>Chủ nhật</b>Ôn từ "Chưa nhớ", nghỉ ngơi</div></div><p class="note">Bậc A1–B1: thay bài IELTS bằng truyện ngắn và nhật ký 3 câu. Từ B2: dùng tab IELTS.</p></details>
+    <details class="card"><summary>Mất bao lâu để lên một bậc?</summary><p>Số giờ học có hướng dẫn, tính từ lúc bắt đầu (khoảng):</p><div class="hrs"><div><b>A2</b><i style="width:25%"></i><span>180–200 giờ</span></div><div><b>B1</b><i style="width:50%"></i><span>350–400 giờ</span></div><div><b>B2</b><i style="width:75%"></i><span>500–600 giờ</span></div><div><b>C1</b><i style="width:100%"></i><span>700–800 giờ</span></div></div><p class="note">Nguồn: Cambridge English, "Guided learning hours" (support.cambridgeenglish.org). Thời gian thực tế khác nhau tùy người và lượng tự học thêm.</p></details>
+    <details class="card"><summary>Mẹo học hiệu quả</summary><div class="lessons tips"><div class="lesson"><h3>Từ vựng</h3><ul><li>Học theo <b>cụm từ</b> thay vì từ đơn lẻ: "make a decision", "heavy rain". Người bản xứ nói theo cụm (collocation).</li><li>Ôn lại sau <b>1, 3, 7 và 30 ngày</b> — đúng lúc não sắp quên.</li><li>Đặt một câu về chính bạn với mỗi từ mới; câu gắn với bản thân nhớ lâu hơn.</li><li>5–10 từ mới mỗi ngày là đủ. Quan trọng là dùng được, không phải biết nhiều.</li></ul></div><div class="lesson"><h3>Nghe</h3><ul><li><b>Shadowing</b>: nghe một câu, dừng lại, nhại theo đúng ngữ điệu. 10 phút mỗi ngày.</li><li>Xem phim với phụ đề <b>tiếng Anh</b>, không dùng phụ đề tiếng Việt.</li><li>Bắt đầu với nội dung chậm và rõ (BBC 6 Minute English), rồi tăng dần.</li><li>Nghe một bài nhiều lần cho đến khi hiểu hết tốt hơn nghe nhiều bài một lần.</li></ul></div><div class="lesson"><h3>Nói và phát âm</h3><ul><li>Ghi âm giọng mình rồi so với bản gốc — bạn sẽ nghe ra lỗi âm cuối.</li><li>Tự nói một mình: mô tả bằng tiếng Anh việc bạn đang làm.</li><li>Đừng dịch từng chữ từ tiếng Việt; học nguyên câu mẫu rồi thay từ.</li><li>Đừng sợ sai: người nghe quan tâm bạn nói gì, không ngồi chấm ngữ pháp.</li></ul></div><div class="lesson"><h3>Đọc và viết</h3><ul><li>Đọc sách hơi dễ hơn trình độ một chút (graded readers) để đọc nhiều mà không mệt.</li><li>Viết nhật ký <b>3 câu</b> mỗi tối bằng tiếng Anh.</li><li>Dán bài viết vào Claude để được chữa lỗi và giải thích vì sao sai.</li><li>Chép những câu hay gặp khi đọc vào sổ tay và dùng lại khi viết.</li></ul></div><div class="lesson"><h3>Đưa tiếng Anh vào đời sống</h3><ul><li>Đổi ngôn ngữ điện thoại sang tiếng Anh.</li><li>Theo dõi kênh YouTube, podcast tiếng Anh về chủ đề bạn thích.</li><li>Tập nghĩ bằng tiếng Anh khi đi đường: "Hôm nay mình sẽ làm gì?"</li><li>Tìm một người học cùng để giữ động lực.</li></ul></div><div class="lesson"><h3>Luyện IELTS</h3><ul><li>Làm đề có bấm giờ như thi thật, rồi phân tích kỹ từng câu sai.</li><li>Đọc <b>band descriptors</b> (tiêu chí chấm) trên ielts.org để biết giám khảo cần gì.</li><li>Luyện bằng bộ sách <b>Cambridge IELTS</b> — đề thi thật các năm trước.</li><li>Writing: lập dàn ý 5 phút trước khi viết, chừa 3 phút cuối để soát lỗi.</li></ul></div></div></details>
+    <details class="card"><summary>Lỗi người Việt hay mắc</summary><div class="mis"><div><s>I very like it.</s><b>I really like it.</b><span>"very" không đứng trước động từ.</span></div><div><s>He go to school.</s><b>He goes to school.</b><span>Ngôi thứ 3 số ít phải thêm -s/-es.</span></div><div><s>I am agree.</s><b>I agree.</b><span>"agree" là động từ, không cần "am".</span></div><div><s>We discussed about it.</s><b>We discussed it.</b><span>"discuss" không đi với "about".</span></div><div><s>I have 25 years old.</s><b>I am 25 years old.</b><span>Nói tuổi dùng "be", không dùng "have".</span></div><div><s>Yesterday I go to the market.</s><b>Yesterday I went to the market.</b><span>Chuyện đã qua phải chia thì quá khứ.</span></div><div><s>She is boring with the film.</s><b>She is bored with the film.</b><span>Cảm xúc của người dùng đuôi -ed.</span></div><div><s>Can you borrow me your pen?</s><b>Can you lend me your pen?</b><span>lend = cho mượn, borrow = mượn.</span></div><div><s>Open the light.</s><b>Turn on the light.</b><span>"Mở đèn" trong tiếng Anh là "turn on".</span></div></div></details>
+    <details class="card"><summary>Nguồn học miễn phí</summary><ul class="res"><li><a href="https://learnenglish.britishcouncil.org" target="_blank" rel="noopener">British Council LearnEnglish</a><span>Bài học theo bậc A1–C1</span></li><li><a href="https://www.bbc.co.uk/learningenglish" target="_blank" rel="noopener">BBC Learning English</a><span>Nghe, phát âm, 6 Minute English</span></li><li><a href="https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-english-practice-tests" target="_blank" rel="noopener">Take IELTS – British Council</a><span>Đề luyện IELTS miễn phí</span></li><li><a href="https://ielts.org" target="_blank" rel="noopener">IELTS.org</a><span>Thông tin, đề mẫu và tiêu chí chấm chính thức</span></li><li><a href="https://ieltsliz.com" target="_blank" rel="noopener">IELTS Liz</a><span>Mẹo và bài mẫu Writing, Speaking</span></li><li><a href="https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000" target="_blank" rel="noopener">Oxford 3000/5000</a><span>Danh sách từ vựng quan trọng theo bậc</span></li></ul></details>
   </div>
-  <h2 class="sec">Mẹo học hiệu quả</h2>
-  <div class="lessons tips"><div class="lesson"><h3>Từ vựng</h3><ul><li>Học theo <b>cụm từ</b> thay vì từ đơn lẻ: "make a decision", "heavy rain". Người bản xứ nói theo cụm (collocation).</li><li>Ôn lại sau <b>1, 3, 7 và 30 ngày</b> — đúng lúc não sắp quên.</li><li>Đặt một câu về chính bạn với mỗi từ mới; câu gắn với bản thân nhớ lâu hơn.</li><li>5–10 từ mới mỗi ngày là đủ. Quan trọng là dùng được, không phải biết nhiều.</li></ul></div><div class="lesson"><h3>Nghe</h3><ul><li><b>Shadowing</b>: nghe một câu, dừng lại, nhại theo đúng ngữ điệu. 10 phút mỗi ngày.</li><li>Xem phim với phụ đề <b>tiếng Anh</b>, không dùng phụ đề tiếng Việt.</li><li>Bắt đầu với nội dung chậm và rõ (BBC 6 Minute English), rồi tăng dần.</li><li>Nghe một bài nhiều lần cho đến khi hiểu hết tốt hơn nghe nhiều bài một lần.</li></ul></div><div class="lesson"><h3>Nói và phát âm</h3><ul><li>Ghi âm giọng mình rồi so với bản gốc — bạn sẽ nghe ra lỗi âm cuối.</li><li>Tự nói một mình: mô tả bằng tiếng Anh việc bạn đang làm.</li><li>Đừng dịch từng chữ từ tiếng Việt; học nguyên câu mẫu rồi thay từ.</li><li>Đừng sợ sai: người nghe quan tâm bạn nói gì, không ngồi chấm ngữ pháp.</li></ul></div><div class="lesson"><h3>Đọc và viết</h3><ul><li>Đọc sách hơi dễ hơn trình độ một chút (graded readers) để đọc nhiều mà không mệt.</li><li>Viết nhật ký <b>3 câu</b> mỗi tối bằng tiếng Anh.</li><li>Dán bài viết vào Claude để được chữa lỗi và giải thích vì sao sai.</li><li>Chép những câu hay gặp khi đọc vào sổ tay và dùng lại khi viết.</li></ul></div><div class="lesson"><h3>Đưa tiếng Anh vào đời sống</h3><ul><li>Đổi ngôn ngữ điện thoại sang tiếng Anh.</li><li>Theo dõi kênh YouTube, podcast tiếng Anh về chủ đề bạn thích.</li><li>Tập nghĩ bằng tiếng Anh khi đi đường: "Hôm nay mình sẽ làm gì?"</li><li>Tìm một người học cùng để giữ động lực.</li></ul></div><div class="lesson"><h3>Luyện IELTS</h3><ul><li>Làm đề có bấm giờ như thi thật, rồi phân tích kỹ từng câu sai.</li><li>Đọc <b>band descriptors</b> (tiêu chí chấm) trên ielts.org để biết giám khảo cần gì.</li><li>Luyện bằng bộ sách <b>Cambridge IELTS</b> — đề thi thật các năm trước.</li><li>Writing: lập dàn ý 5 phút trước khi viết, chừa 3 phút cuối để soát lỗi.</li></ul></div></div>
-  <h2 class="sec">Lỗi người Việt hay mắc</h2>
-  <div class="mis"><div><s>I very like it.</s><b>I really like it.</b><span>"very" không đứng trước động từ.</span></div><div><s>He go to school.</s><b>He goes to school.</b><span>Ngôi thứ 3 số ít phải thêm -s/-es.</span></div><div><s>I am agree.</s><b>I agree.</b><span>"agree" là động từ, không cần "am".</span></div><div><s>We discussed about it.</s><b>We discussed it.</b><span>"discuss" không đi với "about".</span></div><div><s>I have 25 years old.</s><b>I am 25 years old.</b><span>Nói tuổi dùng "be", không dùng "have".</span></div><div><s>Yesterday I go to the market.</s><b>Yesterday I went to the market.</b><span>Chuyện đã qua phải chia thì quá khứ.</span></div><div><s>She is boring with the film.</s><b>She is bored with the film.</b><span>Cảm xúc của người dùng đuôi -ed.</span></div><div><s>Can you borrow me your pen?</s><b>Can you lend me your pen?</b><span>lend = cho mượn, borrow = mượn.</span></div><div><s>Open the light.</s><b>Turn on the light.</b><span>"Mở đèn" trong tiếng Anh là "turn on".</span></div></div>
-  <h2 class="sec">Nguồn học miễn phí</h2>
-  <ul class="res"><li><a href="https://learnenglish.britishcouncil.org" target="_blank" rel="noopener">British Council LearnEnglish</a><span>Bài học theo bậc A1–C1</span></li><li><a href="https://www.bbc.co.uk/learningenglish" target="_blank" rel="noopener">BBC Learning English</a><span>Nghe, phát âm, 6 Minute English</span></li><li><a href="https://takeielts.britishcouncil.org/take-ielts/prepare/free-ielts-english-practice-tests" target="_blank" rel="noopener">Take IELTS – British Council</a><span>Đề luyện IELTS miễn phí</span></li><li><a href="https://ielts.org" target="_blank" rel="noopener">IELTS.org</a><span>Thông tin, đề mẫu và tiêu chí chấm chính thức</span></li><li><a href="https://ieltsliz.com" target="_blank" rel="noopener">IELTS Liz</a><span>Mẹo và bài mẫu Writing, Speaking</span></li><li><a href="https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000" target="_blank" rel="noopener">Oxford 3000/5000</a><span>Danh sách từ vựng quan trọng theo bậc</span></li></ul>
 </section>
 
 </div></main>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<footer class="band"><div class="wrap">Tiến độ và bài viết nháp được lưu trên trình duyệt này. Giọng đọc dùng giọng tiếng Anh có sẵn trên máy của bạn.</div></footer>
+<footer class="band"><div class="wrap">Tiến độ và bài viết nháp được lưu trên trình duyệt này. Giọng mẫu được thu sẵn bằng mô hình mã nguồn mở Kokoro.</div></footer>
 
 <script>
 {
@@ -1264,27 +1291,48 @@ const STAGES=[
  {lv:'b1',h:400,name:'Trung cấp',cefr:'B1 · IELTS 4.0–5.0',goal:'Tự xoay xở khi du lịch, kể chuyện và nêu ý kiến đơn giản.',focus:['Ngữ pháp: hiện tại hoàn thành, điều kiện loại 1, bị động, mệnh đề quan hệ','Nghe: podcast cho người học, phim có phụ đề tiếng Anh','Đọc: sách graded readers','Viết: nhật ký 3–5 câu mỗi ngày'],ms:['Nhớ hết từ bậc Trung cấp trong app','Kể lại một chuyến đi trong 2 phút','Đọc xong 1 cuốn graded reader','Viết nhật ký liên tục 30 ngày']},
  {lv:'b2',h:600,name:'Khá',cefr:'B2 · IELTS 5.5–6.5',goal:'Thảo luận chủ đề xã hội, bắt đầu luyện đề IELTS.',focus:['Ngữ pháp: điều kiện loại 2–3, câu ước, đảo ngữ Not only','Từ vựng chủ đề: môi trường, công nghệ, xã hội, kinh doanh','IELTS: làm quen mọi dạng câu hỏi Reading và Listening','Writing: viết đủ 150/250 từ đúng giờ'],ms:['Nhớ hết từ bậc Khá trong app','Làm hết bài Reading trong app, đúng ≥70%','Viết 1 bài Task 2 đủ 250 từ trong 40 phút','Nói Part 2 đủ 2 phút không ngắt quãng']},
  {lv:'c1',h:800,name:'Nâng cao',cefr:'C1 · IELTS 7.0+',goal:'Dùng tiếng Anh học thuật trôi chảy, đạt IELTS 7.0 trở lên.',focus:['Từ học thuật, từ nối, cụm mô tả xu hướng','Ngữ pháp: đảo ngữ, câu chẻ, bị động khách quan','Luyện đề Cambridge IELTS đầy đủ có bấm giờ','Nhờ chấm Writing, sửa lỗi lặp lại'],ms:['Nhớ hết từ bậc Nâng cao trong app','Làm 1 đề Cambridge IELTS đầy đủ có bấm giờ','Nhờ chấm 5 bài Writing và sửa hết lỗi','Trả lời Part 3 luôn có lý do và ví dụ']}];
+const rmProg=st=>{const W=TOPICS.filter(t=>t.lv===st.lv).flatMap(t=>t.words),k=W.filter(w=>S.known[w.en]).length,d=st.ms.filter((_,j)=>S.ms[st.lv+j]).length;return {k,n:W.length,d,p:Math.round(50*k/W.length+50*d/st.ms.length)}};
+const rmCur=()=>{S.rm=S.rm||{f:'0',t:'b2',m:45};S.ms=S.ms||{};const hf=RMF.find(x=>x[0]===S.rm.f)[2],ht=RMT.find(x=>x[0]===S.rm.t)[2];
+ const inP=STAGES.filter(st=>st.h>hf&&st.h<=ht);return inP.find(st=>rmProg(st).p<100)||inP[inP.length-1]||STAGES.find(st=>st.h>hf)||STAGES[STAGES.length-1]};
 const renderRM=()=>{
  S.rm=S.rm||{f:'0',t:'b2',m:45};S.ms=S.ms||{};
  const opt=(a,v)=>a.map(x=>`<option value="${x[0]}" ${String(x[0])===String(v)?'selected':''}>${x[1]}</option>`).join('');
  $('rmFrom').innerHTML=opt(RMF,S.rm.f);$('rmTo').innerHTML=opt(RMT,S.rm.t);$('rmMin').innerHTML=opt(RMM,S.rm.m);
- const hf=RMF.find(x=>x[0]===S.rm.f)[2],ht=RMT.find(x=>x[0]===S.rm.t)[2],m=+S.rm.m;
- if(ht<=hf)$('rmRes').innerHTML='Bạn đã ở trình độ này — hãy chọn mục tiêu cao hơn.';
- else{const hrs=ht-hf,mo=Math.max(1,Math.round(hrs/(m*7/60)/4.33));$('rmRes').innerHTML=`Khoảng <b>${mo} tháng</b> · ${hrs} giờ học với ${m} phút mỗi ngày`}
- $('stages').innerHTML=STAGES.map((st,i)=>{const on=st.h>hf&&st.h<=ht,W=TOPICS.filter(t=>t.lv===st.lv).flatMap(t=>t.words),k=W.filter(w=>S.known[w.en]).length,done=st.ms.filter((_,j)=>S.ms[st.lv+j]).length;
-  return `<div class="stage ${on?'on':'off'}">${on?'<span class="tag">Trong lộ trình của bạn</span>':''}<h3>Giai đoạn ${i+1}: ${st.name}</h3><p>${st.cefr} · ${st.goal}</p><ul>${st.focus.map(f=>`<li>${f}</li>`).join('')}</ul>
-  <p>Từ vựng trong app: ${k}/${W.length} đã nhớ</p><div class="bar"><i style="width:${k/W.length*100}%"></i></div>
-  <b style="font-size:15px">Mốc cần đạt (${done}/${st.ms.length})</b><div class="ms">${st.ms.map((x,j)=>`<label><input type="checkbox" data-ms="${st.lv+j}" ${S.ms[st.lv+j]?'checked':''}><span>${x}</span></label>`).join('')}</div>
-  <button class="btn ${on?'pri':''}" data-go="${st.lv}">Học bậc này trong app</button></div>`}).join('');
+ const hf=RMF.find(x=>x[0]===S.rm.f)[2],ht=RMT.find(x=>x[0]===S.rm.t)[2],m=+S.rm.m,tl=RMT.find(x=>x[0]===S.rm.t)[1];
+ const inP=STAGES.filter(st=>st.h>hf&&st.h<=ht),cur=rmCur(),ci=STAGES.indexOf(cur),cp=rmProg(cur);
+ if(!inP.length){$('rmHero').innerHTML=`<p class="k">Lộ trình của bạn</p><h2>Chọn mục tiêu cao hơn trình độ hiện tại</h2><p class="eta">Mở phần thiết lập bên dưới để chọn lại.</p>`;$('rmSet').open=true}
+ else{const left=inP.slice(inP.indexOf(cur)).reduce((a,st,i)=>a+(st.h-Math.max(hf,st.h-200))*(i?1:(100-rmProg(st).p)/100),0),mo=Math.max(1,Math.round(left/(m*7/60)/4.33));
+  const tot=Math.round(inP.reduce((a,st)=>a+rmProg(st).p,0)/inP.length),nx=cur.ms.findIndex((_,j)=>!S.ms[cur.lv+j]),wl=cp.n-cp.k;
+  const next=wl?`Nhớ thêm ${wl} từ bậc ${cur.cefr.split(' ')[0]} trong tab Từ vựng`:nx>=0?cur.ms[nx]:'Chặng này đã xong — chuyển sang chặng tiếp theo';
+  $('rmHero').innerHTML=`<p class="k">Bạn đang ở chặng ${ci+1}/${STAGES.length}</p><h2>${cur.name} · ${cur.cefr}</h2>
+  <p class="eta">Mục tiêu <b>${tl}</b> · còn khoảng <b>${mo} tháng</b> nếu học ${m} phút mỗi ngày</p>
+  <div><div class="thead" style="display:flex;justify-content:space-between;font-size:15px"><span>Tiến độ cả lộ trình</span><b>${tot}%</b></div><div class="bar"><i style="width:${tot}%"></i></div></div>
+  <div class="next"><b>Việc tiếp theo:</b> ${next}</div>
+  <div class="btns"><button class="btn pri" data-go="${cur.lv}">Học bậc ${cur.cefr.split(' ')[0]} ngay</button><button class="btn" data-set>Đổi mục tiêu</button></div>`}
+ const open=new Set([...document.querySelectorAll('#stages details[open]')].map(d=>d.dataset.lv));const first=!$('stages').children.length;
+ $('stages').innerHTML=STAGES.map((st,i)=>{const pr=rmProg(st),inp=inP.includes(st),isC=st===cur&&inp,dn=pr.p>=100,below=st.h<=hf;
+  const cls=isC?'cur':dn?'done':!inp?'out':'',lab=isC?'Đang học':dn?'Hoàn thành':below?'Đã qua':!inp?'Ngoài mục tiêu':'Sắp tới';
+  const op=first?isC:open.has(st.lv);
+  return `<li class="${cls}"><span class="dot">${dn?'✓':i+1}</span><details data-lv="${st.lv}" ${op?'open':''}><summary><h3>${st.name}</h3><span class="st">${lab}</span><small>${st.cefr}${below&&!dn?'':' · '+pr.p+'%'}</small>${below&&!dn?'':`<span class="mini"><i style="width:${pr.p}%"></i></span>`}</summary>
+  <div class="body"><p>${st.goal}</p><div><b style="font-size:15px">Tập trung vào</b><ul>${st.focus.map(f=>`<li>${f}</li>`).join('')}</ul></div>
+  <div><b style="font-size:15px">Mốc cần đạt (${pr.d}/${st.ms.length}) · từ vựng ${pr.k}/${pr.n}</b><div class="ms">${st.ms.map((x,j)=>`<label><input type="checkbox" data-ms="${st.lv+j}" ${S.ms[st.lv+j]?'checked':''}><span>${x}</span></label>`).join('')}</div></div>
+  <button class="btn ${isC?'pri':''}" data-go="${st.lv}">Học bậc này trong app</button></div></details></li>`}).join('');
 };
 
 const renderDiag=()=>{const el=$('pcDiag');if(!el)return;const ev=enVoices(),tv=tts?tts.getVoices().length:0;
  el.textContent=`Kiểm tra thiết bị — ${IOS?'iPhone/iPad':ANDROID?'Android':'Máy tính'} · ${BROWSER} · Mở: ${CTX==='frame'?'trong Claude':CTX==='inapp'?'trong ứng dụng khác':CTX==='pwa'?'app ngoài màn hình chính':'trình duyệt'} · Giọng đọc: ${tts?ev+' giọng tiếng Anh / '+tv+' giọng':'không hỗ trợ'} (lần cuối: ${DG.tts}) · Nhận diện giọng nói: ${SRC?'có':'không'} · Đang dùng: ${S.asr==='local'?'trên máy ('+({0:'chưa tải',1:'đang tải',2:'sẵn sàng','-1':'lỗi tải'})[OA.st]+(DG.self?', tự kiểm tra: '+DG.self:'')+')':'Google'} · Quyền micro: ${DG.perm} · Micro lần cuối: ${DG.mic}`};
 /* daily plan */
-const PLAN=[['vocab','Học 10 thẻ từ vựng','Tab Từ vựng'],['quiz','Làm 10 câu kiểm tra','Tab Kiểm tra'],['pron','Luyện 1 bài phát âm','Tab Phát âm — đọc to theo từng cặp từ'],['build','Ghép đúng 3 câu','Tab Ghép câu']];
+const PLANS={
+ a:[['vocab','Học 10 thẻ từ vựng','Từ vựng','vocab'],['quiz','Làm 10 câu kiểm tra','Kiểm tra','quiz'],['pron','Luyện 1 bài phát âm','Phát âm — nghe và đọc theo từng cặp từ','pron'],['build','Ghép đúng 3 câu','Ghép câu','build']],
+ b1:[['vocab','Học 10 thẻ từ vựng','Từ vựng','vocab'],['quiz','Làm 10 câu kiểm tra','Kiểm tra — thử kiểu "Nghe chọn từ"','quiz'],['build','Ghép đúng 3 câu','Ghép câu','build'],['pron','Đọc to 5 câu ví dụ','Phát âm — Kiểm tra phát âm, chọn "Câu ví dụ"','pron']],
+ b2:[['vocab','Học 10 thẻ từ vựng','Từ vựng','vocab'],['ielts','Làm 1 bài Reading hoặc Listening','IELTS','ielts:read'],['speak','Trả lời 2 câu Speaking có ghi âm','IELTS — Speaking','ielts:speak'],['pron','Đọc to 5 câu ví dụ','Phát âm','pron']]};
+PLANS.c1=[PLANS.b2[0],PLANS.b2[1],['write','Viết dàn ý cho 1 đề Writing','IELTS — Writing','ielts:write'],PLANS.b2[2]];
+let PLAN=PLANS.a;
 const renderPlan=()=>{if(!S.plan||S.plan.date!==today())S.plan={date:today(),done:[],xp:false};
- $('plan').innerHTML=PLAN.map(([id,t,h])=>`<label><input type="checkbox" data-p="${id}" ${S.plan.done.includes(id)?'checked':''}><span>${t}<small>${h}</small></span></label>`).join('');
- $('planBar').style.width=(S.plan.done.length/PLAN.length*100)+'%'};
+ PLAN=PLANS[rmCur().lv]||PLANS.a;const dn=PLAN.filter(x=>S.plan.done.includes(x[0])).length;
+ $('plan').innerHTML=PLAN.map(([id,t,h,go])=>`<label><input type="checkbox" data-p="${id}" ${S.plan.done.includes(id)?'checked':''}><span>${t}<small>${h}</small></span><button class="btn go" data-tab="${go}">Mở</button></label>`).join('');
+ $('planCount').textContent=dn===PLAN.length?'Xong hôm nay 🎉':`${dn}/${PLAN.length} việc`;
+ $('planBar').style.width=(dn/PLAN.length*100)+'%'};
 
 /* tabs */
 const show=t=>{S.tab=t;save();hush();for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-selected',b.dataset.t===t);for(const id of ['vocab','quiz','pron','build','ielts','tips'])$(id).hidden=id!==t;$('lvl').hidden=!['vocab','quiz','build','pron'].includes(t);if(t==='quiz'&&!Q)newQ();if(t==='ielts')renderIelts();if(t==='tips'){renderPlan();renderRM()}syncSlow()};
@@ -1320,7 +1368,7 @@ const start=d=>{
   answer(p===Q.w);
  });
  $('qBox').addEventListener('submit',e=>{e.preventDefault();if(Q.done){newQ();$('qIn')?.focus();return}const v=$('qIn').value.trim().toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g,' ');answer(v===Q.w.en.toLowerCase())});
- $('plan').addEventListener('change',e=>{const id=e.target.dataset.p;if(!id)return;renderPlan();const d=S.plan.done;if(e.target.checked){if(!d.includes(id))d.push(id)}else S.plan.done=d.filter(x=>x!==id);if(S.plan.done.length===PLAN.length&&!S.plan.xp){S.plan.xp=true;addXp(20)}save();renderPlan()});
+ $('plan').addEventListener('change',e=>{const id=e.target.dataset.p;if(!id)return;renderPlan();const d=S.plan.done;if(e.target.checked){if(!d.includes(id))d.push(id)}else S.plan.done=d.filter(x=>x!==id);if(PLAN.every(x=>S.plan.done.includes(x[0]))&&!S.plan.xp){S.plan.xp=true;addXp(20)}save();renderPlan()});
  document.addEventListener('change',e=>{if(e.target.classList.contains('slowcb')){S.slow=e.target.checked;save();syncSlow()}});
  $('pcMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;PC.mode=b.dataset.m;renderPCM();newPC()});
  $('pcNext').addEventListener('click',newPC);
@@ -1335,9 +1383,11 @@ const start=d=>{
  renderAsr();
  $('pcRec').addEventListener('click',()=>recToggle($('pcRec'),$('pcAudio'),'Ghi âm'));
  $('pcAudio').addEventListener('click',e=>{if(!e.target.closest('#pcCmp'))return;const me=$('pcAudio').querySelector('audio');playClips([[0,PC.t]],r=>{ttsSpeak(PC.t);setTimeout(()=>me&&me.play(),2500)},()=>setTimeout(()=>{me.currentTime=0;me.play()},400))});
- for(const [id,k] of [['rmFrom','f'],['rmTo','t'],['rmMin','m']])$(id).addEventListener('change',e=>{S.rm[k]=e.target.value;save();renderRM()});
- $('stages').addEventListener('change',e=>{const id=e.target.dataset.ms;if(!id)return;if(e.target.checked&&!S.ms[id])addXp(10);S.ms[id]=e.target.checked;save();renderRM()});
+ for(const [id,k] of [['rmFrom','f'],['rmTo','t'],['rmMin','m']])$(id).addEventListener('change',e=>{S.rm[k]=e.target.value;save();renderRM();renderPlan()});
+ $('stages').addEventListener('change',e=>{const id=e.target.dataset.ms;if(!id)return;if(e.target.checked&&!S.ms[id])addXp(10);S.ms[id]=e.target.checked;save();renderRM();renderPlan()});
  $('stages').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;setLevel(b.dataset.go);show('vocab');window.scrollTo(0,0)});
+ $('rmHero').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){setLevel(g.dataset.go);show('vocab');window.scrollTo(0,0);return}if(e.target.closest('[data-set]')){const d=$('rmSet');d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})}});
+ $('plan').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;e.preventDefault();const [t,sub]=b.dataset.tab.split(':');const lv=rmCur().lv;if(['vocab','quiz','build','pron'].includes(t)&&S.level!==lv)setLevel(lv);if(sub)S.isub=sub;show(t);window.scrollTo(0,0)});
  $('lessons').addEventListener('click',e=>{const b=e.target.closest('.pw');if(b)speak(b.dataset.w)});
  $('bank').addEventListener('click',e=>{const b=e.target.closest('.tok');if(!b||B.done)return;B.pick.push(B.bank.splice(+b.dataset.k,1)[0]);renderB()});
  $('slots').addEventListener('click',e=>{const b=e.target.closest('.tok');if(!b||B.done)return;B.bank.push(B.pick.splice(+b.dataset.k,1)[0]);renderB()});
