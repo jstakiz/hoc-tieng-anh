@@ -14,3 +14,6 @@
 ## Dùng như app trên điện thoại
 
 Mở trang bằng Safari (iPhone) hoặc Chrome (Android) → **Chia sẻ / Menu** → **Thêm vào Màn hình chính**.
+
+## Giọng đọc
+Giọng mẫu được thu sẵn thành file mp3 trong thư mục `audio/` bằng mô hình mã nguồn mở [Kokoro-82M](https://github.com/hexgrad/kokoro) (giấy phép Apache 2.0), nên app phát được tiếng trên mọi điện thoại mà không cần giọng đọc của máy. Nếu thiếu file, app dùng giọng đọc của trình duyệt.

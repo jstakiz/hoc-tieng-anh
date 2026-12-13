@@ -51,6 +51,7 @@ button{font-family:inherit}
 .btn.ok{background:var(--ok);color:light-dark(#fff,#0b2417)}
 .btn:disabled{opacity:.45;cursor:default}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.recbox{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);text-align:center}
 .chip{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font:500 15px "Be Vietnam Pro",sans-serif;cursor:pointer}
 .chip[aria-pressed=true]{border-color:var(--red);background:var(--red);color:#fff}
 .lvl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px;padding-bottom:14px;border-bottom:2px solid var(--line)}
@@ -294,6 +295,7 @@ footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
       <div class="words" id="pcWords"></div>
       <p class="note" id="pcHeard" style="text-align:center"></p>
       <div id="pcHints"></div>
+      <div class="recbox"><p class="qs" style="margin:0 0 8px">Tự ghi âm rồi so với giọng mẫu (dùng được cả khi máy không nhận diện được giọng nói):</p><button class="btn" id="pcRec"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-4px;margin-right:4px" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Ghi âm</button><div id="pcAudio"></div></div>
     </div>
     <aside class="card side"><h2>Cách dùng</h2>
       <p>Bấm nút micro, đọc to và rõ. Máy nhận diện lời bạn nói, tô <b style="color:var(--ok)">xanh</b> từ nghe đúng, <b style="color:var(--bad)">đỏ</b> từ chưa rõ.</p>
@@ -301,9 +303,7 @@ footer{border-top:2px solid var(--line);color:var(--mute);font-size:14px}
       <p class="note">Cần Chrome hoặc Safari, có mạng và cho phép dùng micro. Trên iPhone cần bật Đọc chính tả và tắt chế độ im lặng để nghe giọng mẫu.</p>
       <p class="note" id="pcDiag"></p>
       <button class="btn" id="pcCopy" style="margin-top:8px">Sao chép thông tin thiết bị</button>
-      <h3 style="margin-top:18px">Tự ghi âm và nghe lại</h3>
-      <p>So giọng của bạn với giọng mẫu để tự nghe ra chỗ sai.</p>
-      <button class="btn" id="pcRec"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-4px;margin-right:4px" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Ghi âm</button><div id="pcAudio"></div>
+
     </aside>
   </div>
   <h2>Những âm người Việt hay nói sai</h2>
@@ -919,11 +919,24 @@ const say=(list,word)=>{
 const enVoices=()=>tts?tts.getVoices().filter(v=>/^en/i.test(v.lang)).length:0;
 const isWord=t=>/^[a-z']+$/i.test(SAY[t]||t);
 const dictAudio=async w=>{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent((SAY[w]||w).toLowerCase()));if(!r.ok)throw 0;const j=await r.json();const a=j.flatMap(e=>e.phonetics||[]).map(x=>x.audio).filter(Boolean);const src=a.find(x=>/-us\.mp3$/.test(x))||a[0];if(!src)throw 0;const au=new Audio(src);au.playbackRate=S.slow?.8:1;await au.play();DG.tts='đã phát (từ điển)';renderDiag()};
-const speak=t=>{if(isWord(t)&&(!tts||!enVoices())){dictAudio(t).catch(()=>say([utt(t,voice)]));return}say([utt(t,voice)],t)};
-const speakLines=lines=>say(lines.map(([p,t])=>p?utt(t,voice2||voice,voice2?1:1.35):utt(t,voice)));
+const ttsSpeak=t=>{if(isWord(t)&&(!tts||!enVoices())){dictAudio(t).catch(()=>say([utt(t,voice)]));return}say([utt(t,voice)],t)};
+const ttsLines=lines=>say(lines.map(([p,t])=>p?utt(t,voice2||voice,voice2?1:1.35):utt(t,voice)));
+/* giọng đọc thu sẵn (audio/*.mp3), dự phòng bằng giọng đọc của máy */
+const AU=new Audio();AU.preload='auto';let auN=0;
+const hk=x=>{let h=5381;for(let i=0;i<x.length;i++)h=(Math.imul(h,33)^x.charCodeAt(i))>>>0;return h.toString(16).padStart(8,'0')};
+const clipUrl=(v,t)=>'audio/'+hk((v?1:0)+'|'+String(t).trim())+'.mp3';
+const stopClip=()=>{auN++;try{AU.pause()}catch(e){}};
+const playClips=(items,fb,done)=>{try{tts&&(tts.speaking||tts.pending)&&tts.cancel()}catch(e){}stopClip();const n=auN;let i=0;
+ const fail=()=>{if(n!==auN)return;auN++;fb(items.slice(Math.max(0,i-1)))};
+ const next=()=>{if(n!==auN)return;if(i>=items.length){done&&done();return}const [v,t]=items[i++];
+  AU.onended=()=>setTimeout(next,items.length>1?300:0);AU.onerror=fail;AU.src=clipUrl(v,t);AU.playbackRate=S.slow?.75:1;
+  const pr=AU.play();if(pr)pr.then(()=>{if(DG.tts!=='đã phát (giọng thu sẵn)'){DG.tts='đã phát (giọng thu sẵn)';renderDiag()}}).catch(e=>{if(n!==auN)return;if(e&&e.name==='NotAllowedError'){auN++;toast('Trình duyệt chặn phát âm thanh. Hãy chạm vào trang rồi bấm nghe lại.')}else fail()})};
+ next()};
+const speak=t=>playClips([[0,t]],()=>ttsSpeak(t));
+const speakLines=lines=>playClips(lines.map(([p,t])=>[p?1:0,t]),rest=>ttsLines(rest));
 if(tts&&IOS)document.addEventListener('pointerdown',()=>{try{if(!tts.speaking){const u=new SpeechSynthesisUtterance(' ');u.volume=0;tts.speak(u)}}catch(e){}},{once:true});
 const speakLong=t=>speakLines(t.match(/[^.!?]+[.!?]*/g).map(x=>[0,x.trim()]));
-const hush=()=>{try{clearTimeout(ttsT);tts&&(tts.speaking||tts.pending)&&tts.cancel()}catch(e){}};
+const hush=()=>{stopClip();try{clearTimeout(ttsT);tts&&(tts.speaking||tts.pending)&&tts.cancel()}catch(e){}};
 
 /* xp & stats */
 const addXp=n=>{S.xp+=n;const d=today();if(!S.days.includes(d))S.days.push(d);save();stats()};
@@ -1127,7 +1140,7 @@ const grade=alts=>{
 };
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;let srec=null;
 const ANDROID_TTS='Máy chưa có giọng đọc tiếng Anh. Cách sửa: 1) Mở CH Play, tìm "Dịch vụ lời nói của Google" (Speech Services by Google) → Cài đặt hoặc Cập nhật. 2) Cài đặt → Hệ thống (hoặc Quản lý chung) → Ngôn ngữ và nhập liệu → Đầu ra chuyển văn bản thành giọng nói → chọn Dịch vụ lời nói của Google → bánh răng → Cài đặt dữ liệu giọng nói → tải Tiếng Anh (Hoa Kỳ). 3) Tăng âm lượng phương tiện. 4) Đóng hẳn app rồi mở lại.';
-const ANDROID_SR='Dịch vụ nhận diện giọng nói của máy dừng ngay. Cách sửa: 1) Mở CH Play, cập nhật ứng dụng "Google" và "Dịch vụ lời nói của Google". 2) Cài đặt → Ứng dụng → Google: đảm bảo đang Bật và được quyền Micrô. 3) Cài đặt → Ngôn ngữ và nhập liệu → Nhập bằng giọng nói: chọn Google. 4) Đóng hẳn app rồi mở lại; nếu vẫn lỗi, mở trang bằng Chrome thay vì biểu tượng ngoài màn hình chính.';
+const ANDROID_SR='Dịch vụ nhận diện giọng nói của máy dừng ngay. Cách sửa: 1) Mở CH Play, cập nhật ứng dụng "Google" và "Dịch vụ lời nói của Google". 2) Cài đặt → Ứng dụng → Google: đảm bảo đang Bật và được quyền Micrô. 3) Cài đặt → Ngôn ngữ và nhập liệu → Nhập bằng giọng nói: chọn Google. 4) Đóng hẳn app rồi mở lại; nếu vẫn lỗi, mở trang bằng Chrome thay vì biểu tượng ngoài màn hình chính. Trong lúc chờ, hãy dùng nút "Ghi âm" ngay bên dưới để tự so sánh với giọng mẫu.';
 const micHelp=err=>(micBody(err)+(err&&!['timeout','quick',''].includes(err)?' (mã lỗi: '+err+')':''));
 const micBody=err=>CTX==='frame'?'Bạn đang mở app bên trong Claude, nơi micro bị chặn. Hãy mở '+GH+' bằng Safari hoặc Chrome.'
  :CTX==='inapp'?inappMsg()
@@ -1169,7 +1182,7 @@ const recToggle=async(btn,box,label)=>{
  if(mrec){mrec.stop();return}
  try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),ch=[],m=new MediaRecorder(st);mrec=m;
   m.ondataavailable=e=>ch.push(e.data);
-  m.onstop=()=>{st.getTracks().forEach(t=>t.stop());const url=URL.createObjectURL(new Blob(ch,{type:m.mimeType||'audio/webm'}));box.innerHTML=`<audio controls src="${url}" style="width:100%;margin-top:10px"></audio>`;mrec=null;btn.classList.remove('live');btn.innerHTML=MICI+label};
+  m.onstop=()=>{st.getTracks().forEach(t=>t.stop());const url=URL.createObjectURL(new Blob(ch,{type:m.mimeType||'audio/webm'}));box.innerHTML=`<audio controls src="${url}" style="width:100%;margin-top:10px"></audio>`+(box.id==='pcAudio'?'<button class="btn" id="pcCmp" style="margin-top:8px">▶ So sánh: nghe mẫu rồi nghe giọng bạn</button>':'');mrec=null;btn.classList.remove('live');btn.innerHTML=MICI+label};
   m.start();btn.classList.add('live');btn.innerHTML=MICI+'Dừng ghi'}
  catch(e){mrec=null;box.innerHTML=`<p class="fb bad">${esc(micHelp(e&&e.name==='NotAllowedError'?'not-allowed':'audio-capture'))}</p>`}
 };
@@ -1249,8 +1262,8 @@ const start=d=>{
  $('pcCopy').addEventListener('click',()=>{const t=$('pcDiag').textContent+' · UA: '+UA;const ok=()=>toast('Đã sao chép. Hãy dán vào khung chat gửi Claude.');try{navigator.clipboard.writeText(t).then(ok,()=>toast(t))}catch(e){toast(t)}});
  if(CTX==='frame'||CTX==='inapp'||(IOS&&CTX==='pwa')){const w=$('pcWarn');w.hidden=false;w.textContent=micHelp('')}
  $('pcMic').addEventListener('click',listen);
- setTimeout(()=>{if(ANDROID&&tts&&!enVoices()&&CTX!=='inapp'){const w=$('pcWarn');w.hidden=false;w.textContent='Máy chưa có giọng đọc tiếng Anh — app sẽ dùng phát âm từ từ điển cho từ đơn (cần mạng). Để nghe được cả câu: '+ANDROID_TTS.replace('Máy chưa có giọng đọc tiếng Anh. ','')}},2500);
  $('pcRec').addEventListener('click',()=>recToggle($('pcRec'),$('pcAudio'),'Ghi âm'));
+ $('pcAudio').addEventListener('click',e=>{if(!e.target.closest('#pcCmp'))return;const me=$('pcAudio').querySelector('audio');playClips([[0,PC.t]],r=>{ttsSpeak(PC.t);setTimeout(()=>me&&me.play(),2500)},()=>setTimeout(()=>{me.currentTime=0;me.play()},400))});
  for(const [id,k] of [['rmFrom','f'],['rmTo','t'],['rmMin','m']])$(id).addEventListener('change',e=>{S.rm[k]=e.target.value;save();renderRM()});
  $('stages').addEventListener('change',e=>{const id=e.target.dataset.ms;if(!id)return;if(e.target.checked&&!S.ms[id])addXp(10);S.ms[id]=e.target.checked;save();renderRM()});
  $('stages').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;setLevel(b.dataset.go);show('vocab');window.scrollTo(0,0)});
